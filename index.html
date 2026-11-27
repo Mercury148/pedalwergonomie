@@ -68,6 +68,11 @@ button, input { font: inherit; color: inherit; }
 .step-btn[aria-current="step"] { background: var(--green); color: var(--on-green); border-color: var(--green); }
 .step-btn[aria-current="step"] .n { background: var(--on-green); color: var(--green); }
 .step-btn:hover:not([aria-current="step"]) { border-color: var(--green); }
+.install-btn { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--head-fg); border: 1px dashed rgba(255,255,255,.45); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 500; }
+.install-btn[hidden] { display: none; }
+.install-btn:hover { border-color: var(--green); border-style: solid; }
+.install-btn svg { flex: none; }
+.top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
 main { padding-block: 28px 64px; }
 .lead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; margin-bottom: 22px; }
@@ -239,10 +244,13 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
 <header class="top">
   <div class="wrap">
     <div class="brand" aria-label="PedalwErgonomie"><span class="b-green">Pedalw</span><span class="b-white">Ergonomie</span></div>
+    <div class="top-right">
+    <button type="button" class="install-btn" id="install-app" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 12.5h11"/></svg>Als App installieren</button>
     <nav class="steps" aria-label="Ablauf">
       <button class="step-btn" id="tab1" data-step="1" aria-current="step"><span class="n">1</span>Körpermaße</button>
       <button class="step-btn" id="tab2" data-step="2"><span class="n">2</span>Wunschrad &amp; Ergebnisse</button>
     </nav>
+    </div>
   </div>
 </header>
 
@@ -1050,5 +1058,43 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   const m = location.hash.match(/schritt-(\d)/);
   go(m && m[1] === "2" ? 2 : 1);
   verbindeDatenquellen();
+  verbindeDesktopApp();
+
+  /* ======================= Desktop-App ======================= */
+  // Im Browser / Claude-Fenster: Knopf "Als App installieren"; in der installierten App: eigenes Symbol
+  function zeichneAppSymbol() {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const g = c.getContext("2d");
+    g.fillStyle = "#5d6858";
+    g.beginPath(); if (g.roundRect) g.roundRect(0, 0, 256, 256, 56); else g.rect(0, 0, 256, 256); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 5;
+    g.beginPath(); g.arc(128, 122, 92, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = "#ffffff"; g.lineWidth = 6; g.strokeRect(58, 52, 140, 152);
+    g.lineCap = "round"; g.lineWidth = 14;
+    g.beginPath(); g.moveTo(72, 96); g.lineTo(128, 96); g.stroke();          // linker Arm
+    g.beginPath(); g.moveTo(128, 104); g.lineTo(128, 150); g.stroke();       // Rumpf
+    g.beginPath(); g.moveTo(120, 150); g.lineTo(116, 198); g.stroke();       // linkes Bein
+    g.strokeStyle = "#adc611";
+    g.beginPath(); g.moveTo(128, 96); g.lineTo(184, 96); g.stroke();         // rechter Arm grün
+    g.beginPath(); g.moveTo(136, 150); g.lineTo(140, 198); g.stroke();       // rechtes Bein grün
+    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(128, 72, 14, 0, Math.PI * 2); g.fill();
+    return c.toDataURL("image/png");
+  }
+  async function verbindeDesktopApp() {
+    if (!window.claude || typeof window.claude.use !== "function") return;
+    const desktop = await window.claude.use("desktop").catch(() => null);
+    if (!desktop) return;
+    if (desktop.app && desktop.app.dock) {
+      desktop.app.dock.setIcon(zeichneAppSymbol()).catch(() => {});
+      return; // läuft bereits als App
+    }
+    const st = await desktop.install.state().catch(() => "unavailable");
+    if (st !== "available") return;
+    const btn = $("#install-app");
+    btn.hidden = false;
+    btn.addEventListener("click", () => {
+      desktop.install.request().then(r => { if (r === "installed") btn.hidden = true; }).catch(() => {});
+    });
+  }
 })();
 </script>
