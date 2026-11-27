@@ -1,0 +1,1054 @@
+<title>PedalwErgonomie</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Palanquin:wght@300;400;500;600;700&display=swap">
+<style>
+/* Layout: Kopfband in Pedalwerk-Grau, darunter zweistufiger Ablauf (Körpermaße → Wunschrad & Ergebnisse), Ergebnisse als Kachelraster */
+:root {
+  --green: #adc611;        /* Pedalwerk Grün – Flächen, Markierungen */
+  --green-ink: #5b6a00;    /* Grün als Schrift auf hellem Grund (lesbar) */
+  --green-soft: #eef4cf;
+  --grey: #5d6858;         /* Pedalwerk Grau */
+  --bg: #ffffff;
+  --surface: #f5f7f2;
+  --line: #dfe4d9;
+  --fg: #2b3228;
+  --muted: #5d6858;
+  --on-green: #1f251c;
+  --head-bg: #5d6858;
+  --head-fg: #ffffff;
+  --warn: #b7791f;
+  --warn-soft: #fbf0dc;
+  --bad: #b4462f;
+  --figure-avg: #b9c1b4;
+  --stage: #5d6858;        /* Hintergrund der Proportionsfigur */
+  --stage-avg: #262c23;    /* Durchschnittsfigur, gestrichelt */
+  --shadow: 0 1px 2px rgba(45,52,41,.06), 0 6px 18px rgba(45,52,41,.07);
+  --font: "Palanquin", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --green-ink: #c9df3c; --green-soft: #343d1c;
+    --bg: #1b2019; --surface: #242a22; --line: #394235; --fg: #eef1ea; --muted: #a8b2a2;
+    --on-green: #1f251c; --head-bg: #2a3227; --head-fg: #ffffff;
+    --warn: #e2a84b; --warn-soft: #3b3220; --bad: #e07a63; --figure-avg: #7d8877; --stage: #343c31; --stage-avg: #a3ad9d;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --green-ink: #c9df3c; --green-soft: #343d1c;
+  --bg: #1b2019; --surface: #242a22; --line: #394235; --fg: #eef1ea; --muted: #a8b2a2;
+  --on-green: #1f251c; --head-bg: #2a3227; --head-fg: #ffffff;
+  --warn: #e2a84b; --warn-soft: #3b3220; --bad: #e07a63; --figure-avg: #7d8877; --stage: #343c31; --stage-avg: #a3ad9d;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.5; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; margin: 0; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Kopf ---------- */
+.top { background: var(--head-bg); color: var(--head-fg); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 18px; }
+.brand { font-size: clamp(1.7rem, 4.2vw, 2.3rem); font-weight: 700; line-height: 1; letter-spacing: .005em; white-space: nowrap; }
+.b-green { color: var(--green); font-weight: 400; }
+.b-white { color: #ffffff; font-weight: 700; }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.step-btn { display: flex; align-items: center; gap: 10px; background: transparent; border: 1px solid rgba(255,255,255,.28); color: var(--head-fg); border-radius: 999px; padding: 6px 16px 6px 6px; cursor: pointer; font-weight: 500; }
+.step-btn .n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.16); font-weight: 700; }
+.step-btn[aria-current="step"] { background: var(--green); color: var(--on-green); border-color: var(--green); }
+.step-btn[aria-current="step"] .n { background: var(--on-green); color: var(--green); }
+.step-btn:hover:not([aria-current="step"]) { border-color: var(--green); }
+
+main { padding-block: 28px 64px; }
+.lead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; margin-bottom: 22px; }
+.lead h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700; color: var(--fg); }
+.lead p { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
+.eyebrow { font-size: .78rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; color: var(--green-ink); }
+
+/* ---------- Schritt 1 ---------- */
+.s1 { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 28px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.field { display: grid; gap: 4px; padding-block: 14px; border-bottom: 1px solid var(--line); }
+.field:first-of-type { padding-top: 0; }
+.field-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.field label { font-weight: 600; }
+.field .hint { font-size: .85rem; color: var(--muted); }
+.unit-in { display: flex; align-items: baseline; gap: 4px; }
+.unit-in input { width: 4.6em; text-align: right; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font-weight: 600; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.unit-in span { color: var(--muted); }
+input[type="range"] { width: 100%; accent-color: var(--green); margin: 4px 0 0; }
+.dev { font-size: .85rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dev.plus { color: var(--green-ink); }
+.dev.minus { color: var(--warn); }
+.dev.zero { color: var(--muted); }
+.sample-note { font-size: .82rem; color: var(--muted); margin: 14px 0 0; }
+.note-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+.auto-tag { font-size: .75rem; font-weight: 600; color: var(--green-ink); background: var(--green-soft); border-radius: 999px; padding: 0 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 999px; padding: 10px 22px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.btn-primary { background: var(--green); color: var(--on-green); }
+.btn-primary:hover { filter: brightness(1.05); }
+.btn-ghost { background: transparent; border: 1px solid var(--line); color: var(--fg); }
+.btn-ghost:hover { border-color: var(--green); }
+.panel .btn-primary { width: 100%; margin-top: 18px; }
+
+.figure-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); gap: 24px; align-items: start; }
+.vitruv { width: 100%; max-width: 580px; aspect-ratio: 1.6 / 1.4; display: block; margin: 0 auto; background: var(--stage); border-radius: var(--radius); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--muted); justify-content: center; margin-top: 6px; }
+.legend i { display: inline-block; width: 22px; height: 10px; background: #fff; border: 1px solid var(--line); border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.legend i.avg { height: 0; background: none; border: 0; border-top: 2px dashed var(--stage-avg); border-radius: 0; }
+.legend i.hl { height: 0; background: none; border: 0; border-top: 3px solid var(--green); border-radius: 0; }
+.traits { display: grid; gap: 12px; }
+.trait { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; background: var(--bg); }
+.trait-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.trait-head b { font-weight: 600; }
+.trait-val { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.meter { position: relative; height: 8px; background: var(--line); border-radius: 4px; margin: 8px 0 4px; }
+.meter::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--muted); }
+.meter span { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--green); }
+.meter span.neg { background: var(--warn); }
+.trait small { color: var(--muted); font-size: .82rem; }
+.summary-text { margin: 0; padding: 14px; border-radius: var(--radius); background: var(--green-soft); font-size: .95rem; }
+
+/* ---------- Schritt 2 ---------- */
+.s2 { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; align-items: start; }
+.aside { display: grid; gap: 18px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+.aside h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+.cust { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; align-items: center; }
+.cust svg { width: 80px; height: auto; background: var(--stage); border-radius: 8px; }
+.cust dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 10px; font-size: .9rem; }
+.cust dt { color: var(--muted); }
+.cust dd { margin: 0; white-space: nowrap; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--green-ink); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: .9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 6px 14px 6px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+.chip svg { flex: none; }
+.chip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--on-green); }
+.chip:hover:not([aria-pressed="true"]) { border-color: var(--green); }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.switch-top { margin: 0 0 16px; padding: 0 0 14px; border-top: 0; border-bottom: 1px solid var(--line); }
+.switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.track { position: relative; width: 44px; height: 24px; border-radius: 999px; background: var(--line); transition: background .15s; flex: none; }
+.track::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.switch input:checked + .track { background: var(--green); }
+.switch input:checked + .track::after { transform: translateX(20px); }
+.switch input:focus-visible + .track { outline: 3px solid var(--green); outline-offset: 2px; }
+.switch .bolt { color: var(--muted); }
+.switch input:checked ~ .bolt { color: var(--green-ink); }
+.switch-state { font-size: .85rem; color: var(--muted); font-weight: 600; min-width: 2.2em; text-align: right; }
+.e-flag { display: inline-flex; align-items: center; gap: 3px; color: var(--green-ink); font-weight: 600; }
+.e-flag svg { width: 10px; height: 13px; }
+.filter-note { font-size: .82rem; color: var(--muted); margin: 8px 0 0; }
+.targets { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.targets th, .targets td { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+.targets th:first-child, .targets td:first-child { text-align: left; }
+.targets thead th { font-weight: 600; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+.targets-note { font-size: .8rem; color: var(--muted); margin: 8px 0 0; }
+
+.results-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 14px; }
+.results-head h2 { font-size: 1.35rem; font-weight: 700; }
+.results-head p { margin: 0; color: var(--muted); font-size: .92rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.tile { display: flex; flex-direction: column; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 0; cursor: pointer; overflow: hidden; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.tile:hover { border-color: var(--green); box-shadow: var(--shadow); transform: translateY(-2px); }
+.tile-img { position: relative; aspect-ratio: 4 / 3; background: var(--surface); display: grid; place-items: center; border-bottom: 1px solid var(--line); max-width: 100%; }
+.tile-img img { width: 100%; height: 100%; object-fit: cover; }
+.tile-img svg { width: 82%; height: auto; }
+.tile-img .stock { position: absolute; left: 10px; top: 10px; }
+.tile-body { padding: 12px 14px 14px; display: grid; gap: 6px; flex: 1; align-content: start; }
+.tile-name { font-size: 1.12rem; font-weight: 700; line-height: 1.2; }
+.tile-meta { font-size: .88rem; color: var(--muted); }
+.tile-size { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .92rem; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 2px; }
+.tile-size b { font-weight: 600; }
+.badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 2px 10px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.fit-1 { background: var(--green); color: var(--on-green); }
+.fit-2 { background: var(--green-soft); color: var(--green-ink); }
+.fit-3 { background: var(--warn-soft); color: var(--warn); }
+.fit-4 { background: var(--surface); color: var(--bad); }
+.stock-in { background: var(--grey); color: #fff; }
+.stock-order { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.empty { border: 1px dashed var(--line); border-radius: var(--radius); padding: 22px; color: var(--muted); }
+.empty b { color: var(--fg); }
+.section-gap { margin-top: 34px; }
+.more { margin-top: 18px; }
+
+/* ---------- Detailansicht ---------- */
+dialog { border: 0; padding: 0; border-radius: 14px; width: min(920px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); background: var(--bg); color: var(--fg); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+dialog::backdrop { background: rgba(30,36,28,.55); }
+.d-head { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 22px; padding: 22px; background: var(--surface); border-bottom: 1px solid var(--line); position: relative; }
+.d-img { aspect-ratio: 4 / 3; background: var(--bg); border-radius: var(--radius); display: grid; place-items: center; border: 1px solid var(--line); overflow: hidden; max-width: 100%; }
+.d-img img { width: 100%; height: 100%; object-fit: cover; }
+.d-img svg { width: 84%; height: auto; }
+.d-title h2 { font-size: 1.7rem; font-weight: 700; padding-right: 40px; }
+.d-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+.tag { border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; font-size: .82rem; background: var(--bg); }
+.d-reco { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.d-reco-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; }
+.d-reco-top b { font-size: 1.1rem; }
+.d-reco ul { margin: 8px 0 0; padding-left: 18px; font-size: .9rem; }
+.d-reco li { margin: 2px 0; }
+.close { position: absolute; right: 14px; top: 14px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-size: 1.3rem; line-height: 1; display: grid; place-items: center; }
+.close:hover { border-color: var(--green); }
+.d-body { padding: 22px; display: grid; gap: 26px; }
+.d-body h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+.tbl-wrap { overflow-x: auto; }
+.geo { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .92rem; min-width: 560px; }
+.geo th, .geo td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.geo th:first-child, .geo td:first-child { text-align: left; }
+.geo thead th { font-size: .76rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.geo tr.best td { background: var(--green-soft); }
+.geo tr.best td:first-child { box-shadow: inset 4px 0 0 var(--green); font-weight: 700; }
+.comp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin: 0; }
+.comp div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.comp dt { color: var(--muted); font-size: .9rem; }
+.comp dd { margin: 0; font-weight: 500; }
+
+.method { margin-top: 40px; font-size: .88rem; color: var(--muted); max-width: 80ch; }
+.method summary { cursor: pointer; font-weight: 600; color: var(--fg); }
+.method ul { padding-left: 18px; }
+
+@media (max-width: 960px) {
+  .s1, .s2 { grid-template-columns: minmax(0, 1fr); }
+  .aside { position: static; }
+  .figure-card { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .d-head { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .d-body { padding: 16px; }
+  .comp { grid-template-columns: minmax(0, 1fr); }
+  .comp div { grid-template-columns: 110px minmax(0, 1fr); }
+  .step-btn { padding-right: 12px; font-size: .9rem; }
+  .panel { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand" aria-label="PedalwErgonomie"><span class="b-green">Pedalw</span><span class="b-white">Ergonomie</span></div>
+    <nav class="steps" aria-label="Ablauf">
+      <button class="step-btn" id="tab1" data-step="1" aria-current="step"><span class="n">1</span>Körpermaße</button>
+      <button class="step-btn" id="tab2" data-step="2"><span class="n">2</span>Wunschrad &amp; Ergebnisse</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================= SCHRITT 1 ================= -->
+  <section id="step1">
+    <div class="lead">
+      <div>
+        <div class="eyebrow">Schritt 1 von 2</div>
+        <h1>Proportionen der Kundin oder des Kunden</h1>
+        <p>Körpergröße, Arm- und Schrittlänge eingeben. Die Figur zeigt, wie die Maße vom Durchschnitt abweichen. Die gepunkteten Linien markieren die Durchschnittsgröße von Männern und Frauen in Deutschland.</p>
+      </div>
+    </div>
+
+    <div class="s1">
+      <form class="panel" id="form1" novalidate>
+        <div class="field">
+          <div class="field-row">
+            <label for="h">Körpergröße</label>
+            <div class="unit-in"><input id="h" type="number" inputmode="decimal" min="130" max="215" step="0.5"><span>cm</span></div>
+          </div>
+          <input id="h-r" type="range" min="130" max="215" step="0.5" aria-label="Körpergröße Schieberegler">
+        </div>
+        <div class="field">
+          <div class="field-row">
+            <label for="leg">Schrittlänge <span class="auto-tag" id="leg-auto">wächst mit</span></label>
+            <div class="unit-in"><input id="leg" type="number" inputmode="decimal" min="55" max="110" step="0.5"><span>cm</span></div>
+          </div>
+          <input id="leg-r" type="range" min="55" max="110" step="0.5" aria-label="Schrittlänge Schieberegler">
+          <div class="field-row" style="justify-content:flex-end"><span class="dev" id="leg-dev"></span></div>
+        </div>
+        <div class="field">
+          <div class="field-row">
+            <label for="arm">Armlänge <span class="auto-tag" id="arm-auto">wächst mit</span></label>
+            <div class="unit-in"><input id="arm" type="number" inputmode="decimal" min="45" max="95" step="0.5"><span>cm</span></div>
+          </div>
+          <input id="arm-r" type="range" min="45" max="95" step="0.5" aria-label="Armlänge Schieberegler">
+          <div class="field-row" style="justify-content:flex-end"><span class="dev" id="arm-dev"></span></div>
+        </div>
+        <div class="note-row" style="justify-content:flex-end"><button type="button" class="link-btn" id="reset" style="margin-top:14px">Neue Messung</button></div>
+        <button type="submit" class="btn btn-primary">Weiter zu Schritt 2 →</button>
+      </form>
+
+      <div class="figure-card">
+        <div>
+          <svg class="vitruv" id="vitruv" viewBox="-0.8 -0.31 1.6 1.4" role="img" aria-label="Proportionsfigur nach Vitruv"></svg>
+          <div class="legend"><span><i></i>Kunde / Kundin</span><span><i class="hl"></i>Arm- und Schrittlänge</span><span><i class="avg"></i>Durchschnitt bei gleicher Größe</span></div>
+        </div>
+        <div class="traits" id="traits"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCHRITT 2 ================= -->
+  <section id="step2" hidden>
+    <div class="lead">
+      <div>
+        <div class="eyebrow">Schritt 2 von 2</div>
+        <h1>Wunschrad und passende Räder</h1>
+        <p>Rahmenform und Schaltungsart wählen. Für jedes Modell wird die passende Rahmengröße berechnet.</p>
+      </div>
+    </div>
+
+    <div class="s2">
+      <aside class="aside">
+        <div class="panel">
+          <h2>Kunde / Kundin</h2>
+          <div class="cust">
+            <svg id="mini" viewBox="-0.72 -0.27 1.44 1.36" aria-hidden="true"></svg>
+            <dl id="cust-dl"></dl>
+          </div>
+          <p style="margin:10px 0 0"><button class="link-btn" type="button" data-goto="1">Maße ändern</button></p>
+        </div>
+
+        <div class="panel">
+          <div class="switch-row switch-top">
+            <label class="switch" for="ebike"><input type="checkbox" id="ebike" role="switch"><span class="track"></span><svg class="bolt" width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M8.5 1 L1.5 10 H6.5 L5.5 17 L12.5 8 H7.5 Z" fill="currentColor"/></svg>E-Bike</label>
+            <span class="switch-state" id="ebike-state">Nein</span>
+          </div>
+          <h2>Kategorie</h2>
+          <div class="chips" id="chips-typ"></div>
+          <h2 style="margin-top:18px">Rahmenform</h2>
+          <div class="chips" id="chips-form"></div>
+          <h2 style="margin-top:18px">Schaltungsart</h2>
+          <div class="chips" id="chips-schaltung"></div>
+          <p class="filter-note">Nichts gewählt bedeutet: alle Varianten zeigen.</p>
+        </div>
+
+        <div class="panel">
+          <h2>Zielwerte nach Radtyp</h2>
+          <table class="targets" id="targets"></table>
+          <p class="targets-note" id="targets-note"></p>
+        </div>
+      </aside>
+
+      <div>
+        <div class="results-head">
+          <h2 id="res-title">Lagernd und passend</h2>
+          <p id="res-sub"></p>
+        </div>
+        <div class="grid" id="grid-stock"></div>
+        <div id="portfolio-block"></div>
+      </div>
+    </div>
+
+    <details class="method">
+      <summary>So wird gerechnet</summary>
+      <ul>
+        <li>Durchschnittswerte bezogen auf die Körpergröße: Schrittlänge 47 %, Armlänge (Schultereck–Fingerspitze) 39 %, Oberkörper inkl. Kopf (Größe − Schrittlänge) 53 %.</li>
+        <li>Ideale Rahmenhöhe = Schrittlänge × Faktor je Radtyp (Trekking/Urban 0,66 · Gravel 0,65 · MTB 0,52).</li>
+        <li>Ideale Oberrohrlänge = Körpergröße × Faktor je Radtyp (Trekking 0,334 · Urban 0,326 · Gravel 0,318 · MTB 0,35) × Reichweiten-Index aus Oberkörper und Arm.</li>
+        <li>Überstand = Schrittlänge + 1,5 cm Schuhsohle − Überstandshöhe des Rahmens. Mindestens 2 cm (Trekking, Urban), 2,5 cm (Gravel), 5 cm (MTB). Bei Tiefeinsteigern unkritisch.</li>
+        <li>Passung: 100 Punkte minus Abzüge für Abweichung bei Rahmenhöhe und Oberrohr sowie fehlenden Überstand. Ab 75 „passt sehr gut“, ab 55 „passt gut“, ab 35 „passt bedingt“ (mit Vorbau oder Sattelstütze anpassbar).</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<dialog id="detail" aria-labelledby="d-name"></dialog>
+
+<script src="bestand.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ======================= Modell ======================= */
+  const AVG = { leg: 0.47, arm: 0.39, torso: 0.53, shoulder: 0.22 };
+  const SHOE_MM = 15;
+  const TYP = {
+    Trekking: { rh: 0.66,  ot: 0.334, clear: 20, tolH: 2.5 },
+    Urban:    { rh: 0.66,  ot: 0.326, clear: 20, tolH: 2.5 },
+    Gravel:   { rh: 0.65,  ot: 0.318, clear: 25, tolH: 2.0 },
+    MTB:      { rh: 0.52,  ot: 0.35,  clear: 50, tolH: 2.5 }
+  };
+  const KATEGORIEN = ["Trekking", "Urban", "Gravel", "MTB"];
+  const FORMEN = ["Diamant", "Trapez", "Tiefeinsteiger"];
+  const SCHALTUNGEN = ["Kettenschaltung", "Nabenschaltung", "Stufenlos", "Singlespeed"];
+  // Startwerte: Schritt- und Armlänge genau im Durchschnitt (±0 %), auf 0,5 cm gerundet
+  const half = x => Math.round(x * 2) / 2;
+  const avgLeg = h => Math.min(110, Math.max(55, half(h * AVG.leg)));
+  const avgArm = h => Math.min(95, Math.max(45, half(h * AVG.arm)));
+  const SAMPLE = { h: 178, leg: avgLeg(178), arm: avgArm(178) };
+  /* ======================= Datenquelle / Schnittstelle =======================
+   * Stammdaten (Geometrie, Komponenten) kommen aus bestand.js.
+   * Lagerzahlen werden über die Artikelnummer je Größe live überschrieben, sobald
+   * eine der beiden Quellen Daten liefert (Format: siehe SCHNITTSTELLE.md):
+   *   1. Artefakt-Datenbank (Sammlungen "lager", "modelle", Dokument "meta/sync")
+   *   2. LAGER_URL – eigener Endpunkt, nur wenn die Seite auf eigenem Server läuft
+   */
+  const LAGER_URL = ""; // z. B. "https://api.pedalwerk.de/radfinder/lager.json"
+  const STAMM = Array.isArray(window.BESTAND) ? window.BESTAND : [];
+  let BIKES = STAMM;
+  const quelle = { art: "beispiel", stand: null, anzahl: 0 };
+
+  function zahl(v) { const n = Number(v); return isFinite(n) && n >= 0 ? Math.floor(n) : 0; }
+  function gueltigesModell(m) {
+    return m && typeof m.id === "string" && typeof m.name === "string" && Array.isArray(m.groessen) && m.groessen.length &&
+      m.groessen.every(g => g && isFinite(+g.rh) && isFinite(+g.ot) && isFinite(+g.ueh));
+  }
+  // Einziger Einstiegspunkt für Live-Daten: { stand, quelle, artikel:[{artikelnr, lager, lieferzeit?}], modelle?:[…] }
+  function uebernehmeLagerdaten(daten, art) {
+    if (!daten || typeof daten !== "object") return;
+    const artikel = Array.isArray(daten.artikel) ? daten.artikel : [];
+    const modelle = (Array.isArray(daten.modelle) ? daten.modelle : []).filter(gueltigesModell);
+    if (!artikel.length && !modelle.length) return; // nichts geliefert → Beispieldaten bleiben
+    const map = new Map(artikel.filter(a => a && a.artikelnr != null).map(a => [String(a.artikelnr), a]));
+    const basis = new Map(STAMM.map(b => [b.id, b]));
+    modelle.forEach(m => basis.set(m.id, m));
+    BIKES = [...basis.values()].map(b => ({
+      ...b,
+      groessen: b.groessen.map(g => {
+        const a = g.artikelnr != null ? map.get(String(g.artikelnr)) : null;
+        // Warenwirtschaft ist maßgeblich: nicht gemeldete Artikel gelten als nicht lagernd
+        return { ...g, lager: map.size ? (a ? zahl(a.lager) : 0) : zahl(g.lager), lieferzeit: a && a.lieferzeit ? String(a.lieferzeit) : undefined };
+      })
+    }));
+    quelle.art = art; quelle.stand = daten.stand || null; quelle.anzahl = map.size;
+    if (state.step === 2) renderResults();
+  }
+  function quelleText() {
+    if (quelle.art === "beispiel") return "Lagerdaten: Beispieldaten";
+    let t = "Lagerdaten live" + (quelle.art === "url" ? " (Endpunkt)" : "");
+    const d = quelle.stand ? new Date(quelle.stand) : null;
+    if (d && !isNaN(d)) t += " · Stand " + d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    return t;
+  }
+  async function verbindeDatenquellen() {
+    if (LAGER_URL) {
+      try {
+        const r = await fetch(LAGER_URL, { cache: "no-store" });
+        if (r.ok) { uebernehmeLagerdaten(await r.json(), "url"); return; }
+      } catch (e) { /* Endpunkt nicht erreichbar → weiter mit Datenbank */ }
+    }
+    const db = window.claude && typeof window.claude.use === "function" ? await window.claude.use("db").catch(() => null) : null;
+    if (!db) return;
+    const live = { artikel: [], modelle: [], stand: null };
+    let timer = null;
+    const flush = () => { clearTimeout(timer); timer = setTimeout(() => uebernehmeLagerdaten(live, "db"), 150); };
+    try {
+      db.collection("lager").onSnapshot(snap => {
+        live.artikel = snap.docs.filter(d => d.exists).map(d => ({ artikelnr: d.id, ...d.data() }));
+        flush();
+      }, () => {});
+      db.collection("modelle").onSnapshot(snap => {
+        live.modelle = snap.docs.filter(d => d.exists).map(d => ({ id: d.id, ...d.data() }));
+        flush();
+      }, () => {});
+      db.doc("meta/sync").onSnapshot(d => { live.stand = d.exists ? (d.data() || {}).stand || null : null; flush(); }, () => {});
+    } catch (e) { /* ohne Datenbank: Beispieldaten */ }
+  }
+  window.radfinderLagerdaten = d => uebernehmeLagerdaten(d, "manuell"); // zum Testen in der Browser-Konsole
+
+  const state = { h: SAMPLE.h, leg: SAMPLE.leg, arm: SAMPLE.arm, typen: new Set(), ebike: false, formen: new Set(), schaltungen: new Set(), showPortfolio: false, step: 1, hSet: false, legSet: false, armSet: false };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("radfinder") || "null");
+    if (saved && saved.h) { Object.assign(state, { h: saved.h, leg: saved.leg, arm: saved.arm, hSet: true, legSet: saved.legSet !== false, armSet: saved.armSet !== false }); }
+  } catch (e) { /* ohne Speicher weiter */ }
+
+  function indices() {
+    const h = state.h;
+    const legI = state.leg / (AVG.leg * h);
+    const armI = state.arm / (AVG.arm * h);
+    const torsoI = (h - state.leg) / (AVG.torso * h);
+    const reachI = (h - state.leg + state.arm) / ((AVG.torso + AVG.arm) * h);
+    return { legI, armI, torsoI, reachI };
+  }
+
+  function targetsFor(typ) {
+    const c = TYP[typ] || TYP.Trekking;
+    const { reachI } = indices();
+    return {
+      rh: state.leg * c.rh,
+      ot: state.h * 10 * c.ot * reachI,
+      maxUeh: state.leg * 10 + SHOE_MM - c.clear
+    };
+  }
+
+  function fitSize(bike, size) {
+    const c = TYP[bike.typ] || TYP.Trekking;
+    const t = targetsFor(bike.typ);
+    const tief = bike.form === "Tiefeinsteiger";
+    const devH = (size.rh - t.rh) / c.tolH;
+    const devT = (size.ot - t.ot) / 20;
+    const clearance = state.leg * 10 + SHOE_MM - size.ueh; // mm
+    let soPen = 0;
+    if (!tief && clearance < c.clear) soPen = Math.min(50, 18 + (c.clear - clearance) * 1.2);
+    const score = Math.max(0, Math.round(100 - (tief ? 10 : 17) * Math.abs(devH) - 17 * Math.abs(devT) - soPen));
+    const notes = [];
+    const dH = size.rh - t.rh, dT = size.ot - t.ot;
+    if (!tief) {
+      if (clearance < c.clear) notes.push(clearance < 0 ? "Kein Überstand: Oberrohr liegt " + fmt(-clearance / 10) + " cm über dem Schritt" : "Knapper Überstand: nur " + fmt(clearance / 10) + " cm über dem Oberrohr");
+      else notes.push(fmt(clearance / 10) + " cm Überstand über dem Oberrohr");
+    } else notes.push("Tiefer Einstieg, Überstand unkritisch");
+    if (Math.abs(dH) >= 1) notes.push("Rahmen " + fmt(Math.abs(dH)) + " cm " + (dH > 0 ? "höher" : "niedriger") + " als ideal" + (dH < 0 ? " – Sattelstütze weiter ausziehen (Mindesteinstecktiefe beachten)" : ""));
+    else notes.push("Rahmenhöhe trifft das Ideal");
+    if (dT > 12) notes.push("Oberrohr " + Math.round(dT) + " mm länger als ideal – kürzerer Vorbau oder Lenker mit mehr Kröpfung");
+    else if (dT < -12) notes.push("Oberrohr " + Math.round(-dT) + " mm kürzer als ideal – längerer Vorbau möglich");
+    else notes.push("Sattel-Lenker-Abstand passt zur Reichweite");
+    return { size, score, level: level(score), clearance, notes };
+  }
+
+  function level(s) {
+    if (s >= 75) return { n: 1, txt: "Passt sehr gut" };
+    if (s >= 55) return { n: 2, txt: "Passt gut" };
+    if (s >= 35) return { n: 3, txt: "Passt bedingt" };
+    return { n: 4, txt: "Passt nicht" };
+  }
+
+  function evaluate(bike) {
+    const fits = bike.groessen.map(s => fitSize(bike, s));
+    const best = fits.reduce((a, b) => (b.score > a.score ? b : a));
+    const inStock = fits.filter(f => f.size.lager > 0);
+    const bestStock = inStock.length ? inStock.reduce((a, b) => (b.score > a.score ? b : a)) : null;
+    return { bike, fits, best, bestStock };
+  }
+
+  /* ======================= Hilfen ======================= */
+  const $ = (s, r = document) => r.querySelector(s);
+  const fmt = (n, d = 1) => Number(n).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: d });
+  const pct = x => { const p = Math.round((x - 1) * 100); return (p > 0 ? "+" : p < 0 ? "−" : "±") + Math.abs(p) + " %"; };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const sizeLabel = s => (String(s.label) === String(s.rh) ? "RH " + s.rh + " cm" : "Größe " + esc(s.label) + " · RH " + s.rh + " cm");
+
+  /* ======================= Vitruv-Figur ======================= */
+  // Einheiten: Körpergröße = 1, Scheitel y=0, Boden y=1
+  const SH_Y = 0.18, SH_X = AVG.shoulder / 2, ARM_UP = 24 * Math.PI / 180;
+  function pose(armF, legF) {
+    const crotch = 1 - legF, hipY = crotch - 0.03, legLen = 1 - hipY;
+    return { armF, legF, crotch, hipY, legLen };
+  }
+  const AVGP = pose(AVG.arm, AVG.leg);
+  const NAVEL = { x: 0, y: AVGP.crotch - 0.13 };
+  const handUp = p => ({ x: SH_X + p.armF * Math.cos(ARM_UP), y: SH_Y - p.armF * Math.sin(ARM_UP) });
+  const R = Math.hypot(handUp(AVGP).x - NAVEL.x, handUp(AVGP).y - NAVEL.y);
+  const LEG_SPREAD = 22 * Math.PI / 180;
+
+  /* ---------- Formen ---------- */
+  const f4 = n => +n.toFixed(4);
+  // Kapsel mit runden Enden, Breite w1 → w2 (verjüngt)
+  function capsule(x1, y1, x2, y2, w1, w2) {
+    const L = Math.hypot(x2 - x1, y2 - y1) || 1e-6;
+    const nx = -(y2 - y1) / L, ny = (x2 - x1) / L, a = w1 / 2, b = w2 / 2;
+    return `M${f4(x1 + nx * a)} ${f4(y1 + ny * a)}L${f4(x2 + nx * b)} ${f4(y2 + ny * b)}A${f4(b)} ${f4(b)} 0 0 0 ${f4(x2 - nx * b)} ${f4(y2 - ny * b)}L${f4(x1 - nx * a)} ${f4(y1 - ny * a)}A${f4(a)} ${f4(a)} 0 0 0 ${f4(x1 + nx * a)} ${f4(y1 + ny * a)}Z`;
+  }
+  function capsuleOpen(x1, y1, x2, y2, w1, w2) {
+    const L = Math.hypot(x2 - x1, y2 - y1) || 1e-6;
+    const nx = -(y2 - y1) / L, ny = (x2 - x1) / L, a = w1 / 2, b = w2 / 2;
+    return `M${f4(x1 + nx * a)} ${f4(y1 + ny * a)}L${f4(x2 + nx * b)} ${f4(y2 + ny * b)}A${f4(b)} ${f4(b)} 0 0 0 ${f4(x2 - nx * b)} ${f4(y2 - ny * b)}L${f4(x1 - nx * a)} ${f4(y1 - ny * a)}`;
+  }
+  const along = (o, d, t) => ({ x: o.x + d.x * t, y: o.y + d.y * t });
+
+  // Arm: Wurzel im Schultergelenk, Fingerspitze in Länge len (ab Schultereck gemessen)
+  function armParts(side, dir, armF) {
+    const root = { x: side * (SH_X - 0.02), y: SH_Y + 0.012 };
+    const len = armF + 0.02;
+    const hand = 0.28 * armF;
+    const elbow = along(root, dir, (len - hand) * 0.47), wrist = along(root, dir, len - hand);
+    const tip = along(root, dir, len - 0.011);
+    return {
+      tip: along(root, dir, len),
+      elbow, wrist,
+      d: [capsule(root.x, root.y, elbow.x, elbow.y, 0.058, 0.044),
+          capsule(elbow.x, elbow.y, wrist.x, wrist.y, 0.046, 0.03),
+          capsule(wrist.x, wrist.y, tip.x, tip.y, 0.034, 0.022)]
+    };
+  }
+  // Bein: Hüftgelenk bis Boden; Fuß als flache Ellipse
+  function legParts(side, dir, p) {
+    const hip = { x: side * 0.048, y: p.hipY };
+    const len = p.legLen - 0.03;
+    const knee = along(hip, dir, len * 0.5), calf = along(hip, dir, len * 0.66), ankle = along(hip, dir, len);
+    const foot = along(hip, dir, len + 0.016);
+    return {
+      knee, ankle,
+      d: [capsule(hip.x, hip.y + 0.012, knee.x, knee.y, 0.09, 0.062),
+          capsule(knee.x, knee.y, calf.x, calf.y, 0.06, 0.068),
+          capsule(calf.x, calf.y, ankle.x, ankle.y, 0.066, 0.034)],
+      foot: `<ellipse cx="${f4(foot.x + side * 0.006)}" cy="${f4(foot.y)}" rx="0.03" ry="0.0145" transform="rotate(${f4(-side * Math.atan2(Math.abs(dir.x), dir.y) * 180 / Math.PI)} ${f4(foot.x)} ${f4(foot.y)})"/>`
+    };
+  }
+  function torsoPath(p) {
+    const S = SH_Y, waist = S + (p.hipY - S) * 0.6, hip = p.hipY, cr = p.crotch;
+    // linke Seite von oben (Hals) nach unten (Schritt); rechts gespiegelt
+    const L = [
+      ["M", null, [-0.024, 0.118]],
+      ["Q", [-0.03, S - 0.02], [-0.07, S - 0.012]],
+      ["Q", [-SH_X, S - 0.01], [-SH_X + 0.004, S + 0.03]],
+      ["L", null, [-SH_X + 0.022, S + 0.075]],
+      ["Q", [-0.082, waist - 0.05], [-0.066, waist]],
+      ["Q", [-0.092, hip - 0.035], [-0.094, hip + 0.008]],
+      ["Q", [-0.05, cr + 0.012], [0, cr]]
+    ];
+    let d = L.map(([c, ctl, pt]) => c + (ctl ? f4(ctl[0]) + " " + f4(ctl[1]) + " " : "") + f4(pt[0]) + " " + f4(pt[1])).join("");
+    for (let i = L.length - 1; i >= 1; i--) {
+      const [c, ctl] = L[i], prev = L[i - 1][2];
+      d += c + (ctl ? f4(-ctl[0]) + " " + f4(ctl[1]) + " " : "") + f4(-prev[0]) + " " + f4(prev[1]);
+    }
+    return d + "Z";
+  }
+
+  const DIR_FLAT = s => ({ x: s, y: 0 });
+  const DIR_UP = s => ({ x: s * Math.cos(ARM_UP), y: -Math.sin(ARM_UP) });
+  const DIR_DOWN = { x: 0, y: 1 };
+  const DIR_SPREAD = s => ({ x: s * Math.sin(LEG_SPREAD), y: Math.cos(LEG_SPREAD) });
+
+  // Kundenfigur: fein ausgearbeitet; rechter Arm + rechtes Bein grün hervorgehoben
+  function customerSVG(p, gid) {
+    let s = "";
+    // Geisterpose (gespreizt), nur Kontur – wie die zweite Haltung im Original
+    s += `<g class="ghost">`;
+    [-1, 1].forEach(side => {
+      const du = DIR_UP(side), ds = DIR_SPREAD(side);
+      const r = along({ x: side * (SH_X - 0.02), y: SH_Y + 0.012 }, du, 0.03), t = along(r, du, p.armF - 0.021);
+      const h = along({ x: side * 0.048, y: p.hipY }, ds, 0.06), e = along(h, ds, p.legLen - 0.078);
+      s += `<path d="${capsuleOpen(r.x, r.y, t.x, t.y, 0.05, 0.022)}"/><path d="${capsuleOpen(h.x, h.y, e.x, e.y, 0.094, 0.034)}"/>` + legParts(side, ds, p).foot;
+    });
+    s += `</g>`;
+    const parts = side => ({ a: armParts(side, DIR_FLAT(side), p.armF), l: legParts(side, DIR_DOWN, p) });
+    const Lf = parts(-1), Rt = parts(1);
+    s += `<g class="body" fill="url(#${gid})">` + Lf.l.d.map(d => `<path d="${d}"/>`).join("") + Lf.l.foot + Lf.a.d.map(d => `<path d="${d}"/>`).join("") + `</g>`;
+    s += `<g class="body-hi">` + Rt.l.d.map(d => `<path d="${d}"/>`).join("") + Rt.l.foot + Rt.a.d.map(d => `<path d="${d}"/>`).join("") + `</g>`;
+    s += `<g class="body" fill="url(#${gid})">`;
+    s += `<path d="${torsoPath(p)}"/>`;
+    s += `<path d="${capsule(0, 0.1, 0, 0.15, 0.05, 0.056)}"/>`;
+    s += `<ellipse cx="0" cy="0.066" rx="0.05" ry="0.064"/>`;
+    s += `</g>`;
+    // feine Linien: Schlüsselbein, Brust, Mittellinie, Nabel, Leiste, Knie, Ellbogen
+    const S = SH_Y, waist = S + (p.hipY - S) * 0.6, navel = waist + (p.hipY - waist) * 0.35;
+    s += `<g class="detail">`;
+    [-1, 1].forEach(m => {
+      s += `<path d="M${f4(m * 0.078)} ${f4(S + 0.006)}Q${f4(m * 0.04)} ${f4(S + 0.02)} ${f4(m * 0.01)} ${f4(S + 0.014)}"/>`;
+      s += `<path d="M${f4(m * 0.075)} ${f4(S + 0.07)}Q${f4(m * 0.045)} ${f4(S + 0.092)} ${f4(m * 0.01)} ${f4(S + 0.078)}"/>`;
+      s += `<path d="M${f4(m * 0.086)} ${f4(p.hipY - 0.02)}Q${f4(m * 0.05)} ${f4(p.hipY + 0.005)} ${f4(m * 0.016)} ${f4(p.crotch - 0.004)}"/>`;
+      const P = m < 0 ? Lf : Rt;
+      s += `<path d="M${f4(P.l.knee.x - 0.016)} ${f4(P.l.knee.y + 0.004)}Q${f4(P.l.knee.x)} ${f4(P.l.knee.y + 0.02)} ${f4(P.l.knee.x + 0.016)} ${f4(P.l.knee.y + 0.004)}"/>`;
+      s += `<path d="M${f4(P.a.elbow.x)} ${f4(P.a.elbow.y - 0.012)}q${f4(m * 0.006)} 0.012 0 0.024"/>`;
+    });
+    s += `<path d="M0 ${f4(S + 0.03)}L0 ${f4(waist + 0.015)}"/>`;
+    s += `<circle cx="0" cy="${f4(navel)}" r="0.0045"/>`;
+    s += `</g>`;
+    s += `<circle cx="${f4(Rt.a.tip.x)}" cy="${f4(Rt.a.tip.y)}" r="0.017" class="tipdot"/>`;
+    return s;
+  }
+
+  // Durchschnittsfigur: schlichte gestrichelte Kontur, beide Haltungen
+  function averageSVG(p) {
+    let s = `<g class="avg">`;
+    [-1, 1].forEach(side => {
+      [DIR_FLAT(side), DIR_UP(side)].forEach((d, i) => {
+        const root = along({ x: side * (SH_X - 0.02), y: SH_Y + 0.012 }, d, 0.03), tip = along(root, d, p.armF - 0.01 - 0.011);
+        s += `<path class="${i ? "faint" : ""}" d="${capsuleOpen(root.x, root.y, tip.x, tip.y, 0.05, 0.022)}"/>`;
+      });
+      [DIR_DOWN, DIR_SPREAD(side)].forEach((d, i) => {
+        const hip = along({ x: side * 0.048, y: p.hipY }, d, 0.05), end = along(hip, d, p.legLen - 0.068);
+        s += `<path class="${i ? "faint" : ""}" d="${capsuleOpen(hip.x, hip.y, end.x, end.y, 0.1, 0.036)}"/>`;
+      });
+    });
+    s += `<path d="${torsoPath(p)}"/><ellipse cx="0" cy="0.066" rx="0.05" ry="0.064"/>`;
+    return s + `</g>`;
+  }
+
+  const REF_H = 215; // größte darstellbare Körpergröße füllt die Bühne
+  function vitruvSVG(mini) {
+    const { legI, armI } = indices();
+    const p = pose(AVG.arm * armI, AVG.leg * legI);
+    const k = state.h / REF_H;                 // Maßstab: Figur wächst mit der Körpergröße
+    const X = x => k * x, Y = y => 1 - k + k * y;
+    const sw = mini ? 1.8 : 1;
+    const gid = mini ? "vg-mini" : "vg-main";
+    const ln = w => f4(w * sw / k);            // Linienstärke unabhängig vom Maßstab
+    let s = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="-0.2" y1="0" x2="0.2" y2="1">
+        <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6eadf"/></linearGradient></defs>
+      <style>
+      .ring{fill:none;stroke:rgba(255,255,255,.42);stroke-width:${ln(0.0035)}}
+      .ring2{fill:none;stroke:rgba(255,255,255,.16);stroke-width:${ln(0.002)}}
+      .sq{fill:none;stroke:#fff;stroke-width:${ln(0.0045)}}
+      .sq2{fill:none;stroke:rgba(255,255,255,.3);stroke-width:${ln(0.002)}}
+      .tick{stroke:rgba(255,255,255,.6);stroke-width:${ln(0.0025)}}
+      .ghost path,.ghost ellipse{fill:none;stroke:rgba(255,255,255,.55);stroke-width:${ln(0.0028)};stroke-linejoin:round}
+      .body path,.body ellipse{stroke:none}
+      .body-hi path,.body-hi ellipse{fill:var(--green);stroke:none}
+      .detail path,.detail circle{fill:none;stroke:var(--stage);stroke-opacity:.38;stroke-width:${ln(0.0028)};stroke-linecap:round}
+      .detail circle{fill:var(--stage);fill-opacity:.38;stroke:none}
+      .tipdot{fill:var(--green);stroke:#fff;stroke-width:${ln(0.005)}}
+      .avg path,.avg ellipse{fill:none;stroke:var(--stage-avg);stroke-width:${ln(0.0045)};stroke-dasharray:${ln(0.014)} ${ln(0.009)};stroke-linecap:round;stroke-linejoin:round}
+      .avg .faint{opacity:.55}
+      .grid{stroke:rgba(255,255,255,.45);stroke-width:0.003}
+      .gl{fill:rgba(255,255,255,.5);font:500 0.026px var(--font,sans-serif)}
+      .dim{stroke:rgba(255,255,255,.7);stroke-width:0.0035}
+      .lbl{fill:rgba(255,255,255,.78);font:600 0.034px var(--font,sans-serif)}
+      .lbl.strong{fill:#fff;font-size:0.04px}
+      .ref{stroke:rgba(255,255,255,.28);stroke-width:0.003;stroke-dasharray:0.004 0.012;stroke-linecap:round}
+      .refl{fill:rgba(255,255,255,.55);font:500 0.027px var(--font,sans-serif);letter-spacing:.002px}
+      .val{fill:var(--green);font-weight:700;font-size:0.04px}
+      .lead{stroke:rgba(255,255,255,.4);stroke-width:0.003;stroke-dasharray:0.01 0.01}
+    </style>`;
+    if (!mini) {
+      // Durchschnittsgrößen Erwachsener in Deutschland (Destatis, Mikrozensus 2017)
+      [["Ø Mann", 180], ["Ø Frau", 166]].forEach(([n, c]) => {
+        const y = f4(1 - c / REF_H);
+        s += `<line class="ref" x1="-0.66" y1="${y}" x2="0.79" y2="${y}"/><text class="refl" x="0.79" y="${f4(y - 0.012)}" text-anchor="end">${n} ${c} cm</text>`;
+      });
+    }
+    s += `<line class="ring" x1="${mini ? -0.72 : -0.8}" y1="1" x2="${mini ? 0.72 : 0.8}" y2="1" style="stroke-width:${0.004 * sw}"/>`;
+    s += `<g transform="translate(0 ${f4(1 - k)}) scale(${f4(k)})" shape-rendering="geometricPrecision">`;
+    // Kreis und Quadrat, doppelt gezogen wie Federzeichnung; Achtel-Teilung (Kopfhöhen) als Marken
+    s += `<circle class="ring" cx="${NAVEL.x}" cy="${f4(NAVEL.y)}" r="${f4(R)}"/><circle class="ring2" cx="${NAVEL.x}" cy="${f4(NAVEL.y)}" r="${f4(R + 0.009)}"/>`;
+    s += `<rect class="sq" x="-0.5" y="0" width="1" height="1"/><rect class="sq2" x="-0.509" y="-0.009" width="1.018" height="1.018"/>`;
+    if (!mini) {
+      for (let i = 1; i < 8; i++) {
+        const t = i / 8, len = i % 2 ? 0.012 : 0.022;
+        s += `<line class="tick" x1="-0.5" y1="${t}" x2="${-0.5 + len}" y2="${t}"/><line class="tick" x1="0.5" y1="${t}" x2="${0.5 - len}" y2="${t}"/>`;
+        s += `<line class="tick" x1="${t - 0.5}" y1="0" x2="${t - 0.5}" y2="${len}"/><line class="tick" x1="${t - 0.5}" y1="1" x2="${t - 0.5}" y2="${1 - len}"/>`;
+      }
+    }
+    s += customerSVG(p, gid);
+    s += averageSVG(AVGP);
+    s += `</g>`;
+    if (!mini) {
+      // Maßketten außerhalb von Kreis und Quadrat; Strich mit Lücke, darin Name und Wert
+      const val = v => `${fmt(v)} cm`;
+      const vDim = (x, y1, y2, name, v) => {
+        const mid = (y1 + y2) / 2, gh = Math.min(0.062, (y2 - y1) / 2);
+        let o = `<line class="dim" x1="${x - 0.02}" y1="${y1}" x2="${x + 0.02}" y2="${y1}"/><line class="dim" x1="${x - 0.02}" y1="${y2}" x2="${x + 0.02}" y2="${y2}"/>`;
+        if (mid - gh > y1) o += `<line class="dim" x1="${x}" y1="${y1}" x2="${x}" y2="${mid - gh}"/><line class="dim" x1="${x}" y1="${mid + gh}" x2="${x}" y2="${y2}"/>`;
+        o += `<text class="lbl" x="${x}" y="${mid - 0.012}" text-anchor="middle">${name}</text>`;
+        o += `<text class="lbl val" x="${x}" y="${mid + 0.036}" text-anchor="middle">${val(v)}</text>`;
+        return o;
+      };
+      const hDim = (x1, x2, y, name, v) => {
+        const mid = (x1 + x2) / 2, gw = Math.min((x2 - x1) / 2, ((name.length + val(v).length + 1) * 0.0195) / 2 + 0.016);
+        let o = `<line class="dim" x1="${x1}" y1="${y - 0.02}" x2="${x1}" y2="${y + 0.02}"/><line class="dim" x1="${x2}" y1="${y - 0.02}" x2="${x2}" y2="${y + 0.02}"/>`;
+        if (mid - gw > x1) o += `<line class="dim" x1="${x1}" y1="${y}" x2="${mid - gw}" y2="${y}"/><line class="dim" x1="${mid + gw}" y1="${y}" x2="${x2}" y2="${y}"/>`;
+        o += `<text class="lbl" x="${mid}" y="${y + 0.012}" text-anchor="middle">${name} <tspan class="val">${val(v)}</tspan></text>`;
+        return o;
+      };
+      // Größe ganz links
+      const top = Y(0), gx = -0.72;
+      s += `<line class="lead" x1="${gx + 0.02}" y1="${top}" x2="${X(-0.05)}" y2="${top}"/>`;
+      s += vDim(gx, top, 1, "Größe", state.h);
+      // Schritt ganz rechts
+      const sx = 0.72, cy = Y(p.crotch);
+      s += `<line class="lead" x1="${X(0.1)}" y1="${cy}" x2="${sx - 0.02}" y2="${cy}"/>`;
+      s += vDim(sx, cy, 1, "Schritt", state.leg);
+      // Arm oben, über dem Kreis
+      const ay = Math.max(-0.27, Y(NAVEL.y - R) - 0.068), ax1 = X(SH_X), ax2 = X(SH_X + p.armF), shY = Y(SH_Y);
+      s += `<line class="lead" x1="${ax1}" y1="${ay + 0.02}" x2="${ax1}" y2="${shY - 0.03}"/><line class="lead" x1="${ax2}" y1="${ay + 0.02}" x2="${ax2}" y2="${shY - 0.025}"/>`;
+      s += hDim(ax1, ax2, ay, "Arm", state.arm);
+      const span = 2 * state.arm + AVG.shoulder * state.h;
+      s += `<text class="lbl" x="0" y="1.06" text-anchor="middle">Spannweite ca. ${fmt(span, 0)} cm · Verhältnis zur Größe ${fmt(span / state.h, 2)}</text>`;
+    }
+    return s;
+  }
+
+  /* ======================= Schritt 1 ======================= */
+  const inputs = [["h", 130, 215], ["leg", 55, 110], ["arm", 45, 95]];
+  function syncInputs() {
+    inputs.forEach(([k]) => { $("#" + k).value = state[k]; $("#" + k + "-r").value = state[k]; });
+  }
+  inputs.forEach(([k, min, max]) => {
+    const num = $("#" + k), rng = $("#" + k + "-r");
+    const set = (v, from) => {
+      const n = parseFloat(String(v).replace(",", "."));
+      if (!isFinite(n)) return;
+      state[k] = Math.min(max, Math.max(min, n));
+      state[k + "Set"] = true;
+      if (k === "h") scaleUnset();
+      if (from !== num) num.value = state[k];
+      if (from !== rng) rng.value = state[k];
+      renderStep1();
+      save();
+    };
+    num.addEventListener("input", () => set(num.value, num));
+    num.addEventListener("change", () => { num.value = state[k]; });
+    rng.addEventListener("input", () => set(rng.value, rng));
+  });
+
+  // Noch nicht selbst eingegebene Maße wachsen proportional mit der Körpergröße
+  function scaleUnset() {
+    if (!state.legSet) { state.leg = avgLeg(state.h); $("#leg").value = state.leg; $("#leg-r").value = state.leg; }
+    if (!state.armSet) { state.arm = avgArm(state.h); $("#arm").value = state.arm; $("#arm-r").value = state.arm; }
+  }
+  $("#reset").addEventListener("click", () => {
+    Object.assign(state, { h: SAMPLE.h, leg: SAMPLE.leg, arm: SAMPLE.arm, hSet: false, legSet: false, armSet: false });
+    try { localStorage.removeItem("radfinder"); } catch (e) {}
+    syncInputs(); renderStep1();
+  });
+
+  function save() {
+    try { localStorage.setItem("radfinder", JSON.stringify({ h: state.h, leg: state.leg, arm: state.arm, legSet: state.legSet, armSet: state.armSet })); } catch (e) {}
+  }
+
+  function devSpan(el, x) {
+    el.textContent = pct(x) + " zum Ø";
+    el.className = "dev " + (Math.abs(x - 1) < 0.015 ? "zero" : x > 1 ? "plus" : "minus");
+  }
+
+  function trait(name, val, idx, note) {
+    const d = Math.max(-0.15, Math.min(0.15, idx - 1));
+    const w = Math.abs(d) / 0.15 * 50;
+    const left = d >= 0 ? 50 : 50 - w;
+    return `<div class="trait"><div class="trait-head"><b>${name}</b><span class="trait-val">${pct(idx)}</span></div>
+      <div class="meter" aria-hidden="true"><span class="${d < 0 ? "neg" : ""}" style="left:${left}%;width:${Math.max(w, 0.8)}%"></span></div>
+      <small>${val}${note ? " · " + note : ""}</small></div>`;
+  }
+
+  function describe() {
+    const { legI, armI, torsoI, reachI } = indices();
+    const parts = [];
+    const word = (x, hi, lo) => (x > 1.03 ? hi : x < 0.97 ? lo : null);
+    const l = word(legI, "lange Beine", "kurze Beine");
+    const t = word(torsoI, "einen langen Oberkörper", "einen kurzen Oberkörper");
+    const a = word(armI, "lange Arme", "kurze Arme");
+    [l, t, a].forEach(x => x && parts.push(x));
+    let s = parts.length ? "Auffällig: " + parts.join(", ").replace(/, ([^,]*)$/, " und $1") + ". " : "Die Proportionen liegen nahe am Durchschnitt. ";
+    if (legI > 1.03 && reachI < 0.99) s += "Empfehlung: eher höherer Rahmen mit kurzem Oberrohr, also eine aufrechte, kompakte Geometrie.";
+    else if (legI < 0.97 && reachI > 1.01) s += "Empfehlung: eher niedriger Rahmen mit langem Oberrohr; auf ausreichenden Überstand achten.";
+    else if (reachI > 1.03) s += "Empfehlung: längeres Oberrohr bzw. mehr Abstand zwischen Sattel und Lenker.";
+    else if (reachI < 0.97) s += "Empfehlung: kürzeres Oberrohr bzw. weniger Abstand zwischen Sattel und Lenker.";
+    else if (legI > 1.03) s += "Empfehlung: Rahmenhöhe eher am oberen Ende der Größenempfehlung.";
+    else if (legI < 0.97) s += "Empfehlung: Rahmenhöhe eher am unteren Ende, auf Überstand achten.";
+    else s += "Standardgrößen nach Körpergröße passen in der Regel gut.";
+    return s;
+  }
+
+  function renderStep1() {
+    const { legI, armI, torsoI, reachI } = indices();
+    devSpan($("#leg-dev"), legI);
+    devSpan($("#arm-dev"), armI);
+    $("#leg-auto").hidden = state.legSet;
+    $("#arm-auto").hidden = state.armSet;
+    $("#vitruv").innerHTML = vitruvSVG(false);
+    $("#traits").innerHTML =
+      trait("Beinlänge", fmt(state.leg) + " cm, Ø " + fmt(AVG.leg * state.h) + " cm", legI, "bestimmt die Rahmenhöhe") +
+      trait("Armlänge", fmt(state.arm) + " cm, Ø " + fmt(AVG.arm * state.h) + " cm", armI) +
+      trait("Oberkörper", fmt(state.h - state.leg) + " cm, Ø " + fmt(AVG.torso * state.h) + " cm", torsoI) +
+      trait("Reichweite", "Oberkörper + Arm", reachI, "bestimmt die Oberrohrlänge") +
+      `<p class="summary-text">${describe()}</p>`;
+  }
+
+  $("#form1").addEventListener("submit", e => { e.preventDefault(); go(2); });
+
+  /* ======================= Schritt 2 ======================= */
+  function chipIcon(kind, v) {
+    if (kind === "typ") return "";
+    const st = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+    if (kind === "form") {
+      const frame = { Diamant: "M5 15 L10 6 L19 6 L21 15 M10 6 L13 15 L19 6", Trapez: "M5 15 L10 6 L19 7 L21 15 M10 6 L13 15 L19 7 M10 11 L19 7", Tiefeinsteiger: "M5 15 L10 5 M10 5 Q10 15 13 15 L19 6 L21 15" }[v];
+      return `<svg width="26" height="18" viewBox="0 0 26 20" aria-hidden="true"><circle cx="5" cy="15" r="4" ${st} stroke-width="1.4"/><circle cx="21" cy="15" r="4" ${st} stroke-width="1.4"/><path d="${frame}" ${st} stroke-width="1.6"/></svg>`;
+    }
+    const icon = {
+      Kettenschaltung: '<circle cx="7" cy="10" r="5"/><circle cx="17" cy="10" r="3"/><path d="M7 5 L17 7 M7 15 L17 13"/>',
+      Nabenschaltung: '<circle cx="12" cy="10" r="7"/><circle cx="12" cy="10" r="2.5"/>',
+      Stufenlos: '<path d="M4 15 Q12 15 20 5"/><path d="M16 5 H20 V9"/>',
+      Singlespeed: '<circle cx="12" cy="10" r="6"/><path d="M12 4 V2 M12 18 V16"/>'
+    }[v];
+    return `<svg width="20" height="18" viewBox="0 0 24 20" aria-hidden="true" ${st} stroke-width="1.6">${icon}</svg>`;
+  }
+
+  function buildChips(id, list, set, kind) {
+    const box = $("#" + id);
+    box.innerHTML = list.map(v => `<button type="button" class="chip" aria-pressed="false" data-v="${v}">${chipIcon(kind, v)}${v}</button>`).join("");
+    box.addEventListener("click", e => {
+      const b = e.target.closest(".chip"); if (!b) return;
+      const v = b.dataset.v;
+      set.has(v) ? set.delete(v) : set.add(v);
+      b.setAttribute("aria-pressed", set.has(v));
+      state.showPortfolio = false;
+      renderResults();
+    });
+  }
+
+  function bikeSVG(bike) {
+    const drop = bike.typ === "Gravel";
+    const mtb = bike.typ === "MTB";
+    const g = "var(--grey)", a = "var(--green)";
+    const rw = mtb ? 23 : 21;
+    let frame;
+    if (bike.form === "Tiefeinsteiger") frame = `M60 82 L66 40 M66 40 Q62 78 78 82 L108 38 M78 82 L35 82 L60 40 M66 42 L60 40`;
+    else if (bike.form === "Trapez") frame = `M35 82 L64 44 L78 82 Z M64 44 L66 34 M64 44 L106 42 M78 82 L106 42 M66 60 L106 42`;
+    else frame = `M35 82 L64 40 L78 82 Z M64 40 L66 32 M64 40 L106 40 M78 82 L106 40`;
+    const bar = drop ? `<path d="M108 38 L110 30 L120 30 Q126 31 124 38 L120 40" fill="none" stroke="${g}" stroke-width="3" stroke-linecap="round"/>`
+                     : mtb ? `<path d="M108 38 L110 28 L116 28" fill="none" stroke="${g}" stroke-width="3" stroke-linecap="round"/>`
+                     : `<path d="M108 38 L112 26 Q104 24 98 28" fill="none" stroke="${g}" stroke-width="3" stroke-linecap="round"/>`;
+    return `<svg viewBox="0 0 150 110" aria-hidden="true">
+      <circle cx="35" cy="82" r="${rw}" fill="none" stroke="${g}" stroke-width="3"/>
+      <circle cx="117" cy="82" r="${rw}" fill="none" stroke="${g}" stroke-width="3"/>
+      <circle cx="35" cy="82" r="2.5" fill="${g}"/><circle cx="117" cy="82" r="2.5" fill="${g}"/>
+      <path d="${frame}" fill="none" stroke="${a}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M106 40 L117 82" fill="none" stroke="${g}" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M58 30 H74" stroke="${g}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M66 32 L65 38" stroke="${g}" stroke-width="3"/>
+      ${bar}
+      <circle cx="78" cy="82" r="5" fill="none" stroke="${g}" stroke-width="2.5"/>
+    </svg>`;
+  }
+
+  function imgHTML(bike) {
+    const ok = typeof bike.bild === "string" && (/^https:\/\//.test(bike.bild) || /^[\w./-]+$/.test(bike.bild));
+    return ok ? `<img src="${esc(bike.bild)}" alt="${esc(bike.name)}" loading="lazy">` : bikeSVG(bike);
+  }
+
+  function stockBadge(f, bike) {
+    const lz = f.size.lieferzeit || bike.lieferzeit;
+    return f.size.lager > 0 ? `<span class="badge stock-in stock">${f.size.lager}× lagernd</span>` : `<span class="badge stock-order stock">bestellbar${lz ? " · " + esc(lz) : ""}</span>`;
+  }
+
+  function tile(ev, f) {
+    const b = ev.bike;
+    return `<button class="tile" type="button" data-id="${esc(b.id)}" data-size="${esc(f.size.label)}">
+      <div class="tile-img">${imgHTML(b)}${stockBadge(f, b)}</div>
+      <div class="tile-body">
+        <div class="tile-name">${esc(b.name)}</div>
+        <div class="tile-meta">${b.ebike ? `<span class="e-flag"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M8.5 1 L1.5 10 H6.5 L5.5 17 L12.5 8 H7.5 Z" fill="currentColor"/></svg>E-Bike</span> · ` : ""}${esc(b.typ)} · ${esc(b.form)} · ${esc(b.schaltung)}</div>
+        <div class="tile-size"><b class="num">${sizeLabel(f.size)}</b><span class="badge fit-${f.level.n}">${f.level.txt}</span></div>
+      </div>
+    </button>`;
+  }
+
+  function filtered() {
+    return BIKES.filter(b => (!state.typen.size || state.typen.has(b.typ)) && !!b.ebike === state.ebike && (!state.formen.size || state.formen.has(b.form)) && (!state.schaltungen.size || state.schaltungen.has(b.schaltung)));
+  }
+
+  function renderResults() {
+    const list = filtered().map(evaluate);
+    const stock = list.filter(e => e.bestStock && e.bestStock.score >= 35).sort((a, b) => b.bestStock.score - a.bestStock.score);
+    const stockIds = new Set(stock.filter(e => e.bestStock.size === e.best.size || e.bestStock.score >= e.best.score - 5).map(e => e.bike.id));
+    // Portfolio: Modelle, deren beste Größe passt, aber nicht (in dieser Größe) lagernd ist
+    const portfolio = list.filter(e => e.best.score >= 55 && e.best.size.lager === 0 && !stockIds.has(e.bike.id)).sort((a, b) => b.best.score - a.best.score);
+
+    const filt = [...state.typen, state.ebike ? "nur E-Bikes" : "ohne Motor", ...state.formen, ...state.schaltungen];
+    $("#res-sub").textContent = "Filter: " + filt.join(", ") + " · " + BIKES.length + " Modelle im Sortiment · " + quelleText();
+
+    const gs = $("#grid-stock");
+    if (stock.length) {
+      $("#res-title").textContent = stock.length + (stock.length === 1 ? " Rad lagernd und passend" : " Räder lagernd und passend");
+      gs.innerHTML = stock.map(e => tile(e, e.bestStock)).join("");
+    } else {
+      $("#res-title").textContent = "Kein passendes Rad auf Lager";
+      gs.innerHTML = `<div class="empty"><b>Im Lager ist mit dieser Auswahl nichts in passender Größe.</b><br>${portfolio.length ? "Unten stehen passende Räder aus dem Portfolio, die bestellt werden können." : "Auch im Portfolio passt mit dieser Auswahl nichts. Kategorie, E-Bike, Rahmenform oder Schaltungsart lockern."}</div>`;
+    }
+
+    const pb = $("#portfolio-block");
+    const show = !stock.length || state.showPortfolio;
+    if (!portfolio.length) { pb.innerHTML = ""; return; }
+    if (show) {
+      pb.innerHTML = `<div class="results-head section-gap"><h2>Aus dem Portfolio bestellbar</h2><p>${portfolio.length} ${portfolio.length === 1 ? "Modell" : "Modelle"} in passender Größe, derzeit nicht lagernd</p></div>
+        <div class="grid">${portfolio.map(e => tile(e, e.best)).join("")}</div>`;
+    } else {
+      pb.innerHTML = `<button type="button" class="btn btn-ghost more" id="show-pf">Auch ${portfolio.length} bestellbare ${portfolio.length === 1 ? "Modell" : "Modelle"} aus dem Portfolio zeigen</button>`;
+      $("#show-pf").addEventListener("click", () => { state.showPortfolio = true; renderResults(); });
+    }
+  }
+
+  function renderStep2() {
+    $("#mini").innerHTML = vitruvSVG(true);
+    const { legI, armI, reachI } = indices();
+    $("#cust-dl").innerHTML = `
+      <dt>Größe</dt><dd>${fmt(state.h)} cm</dd>
+      <dt>Schritt</dt><dd>${fmt(state.leg)} cm <span class="dev ${legI >= 1 ? "plus" : "minus"}">${pct(legI)}</span></dd>
+      <dt>Arm</dt><dd>${fmt(state.arm)} cm <span class="dev ${armI >= 1 ? "plus" : "minus"}">${pct(armI)}</span></dd>
+      <dt>Reichweite</dt><dd><span class="dev ${reachI >= 1 ? "plus" : "minus"}">${pct(reachI)}</span></dd>`;
+    const rows = Object.keys(TYP).map(t => { const x = targetsFor(t); return `<tr><td>${t}</td><td>${fmt(x.rh)}</td><td>${Math.round(x.ot)}</td></tr>`; }).join("");
+    $("#targets").innerHTML = `<thead><tr><th>Typ</th><th>RH cm</th><th>OR mm</th></tr></thead><tbody>${rows}</tbody>`;
+    $("#targets-note").textContent = "RH = Rahmenhöhe, OR = Oberrohr. Max. Überstandshöhe des Rahmens: " + fmt((state.leg * 10 + SHOE_MM - 20) / 10) + " cm (MTB " + fmt((state.leg * 10 + SHOE_MM - 50) / 10) + " cm).";
+    renderResults();
+  }
+
+  /* ======================= Detailansicht ======================= */
+  const dlg = $("#detail");
+  function openDetail(id, sizeLabelStr) {
+    const bike = BIKES.find(b => b.id === id); if (!bike) return;
+    const ev = evaluate(bike);
+    const f = ev.fits.find(x => String(x.size.label) === sizeLabelStr) || ev.best;
+    const t = targetsFor(bike.typ);
+    const rows = ev.fits.map(x => `<tr class="${x === f ? "best" : ""}">
+        <td>${esc(x.size.label)}</td><td>${x.size.rh} cm</td><td>${x.size.ot} mm</td><td>${x.size.ueh} mm</td>
+        <td>${bike.form === "Tiefeinsteiger" ? "–" : fmt(x.clearance / 10) + " cm"}</td>
+        <td>${x.size.lager > 0 ? x.size.lager + " Stk." : "bestellbar"}</td>
+        <td><span class="badge fit-${x.level.n}">${x.level.txt}</span></td></tr>`).join("");
+    const comps = (bike.komponenten || []).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+    dlg.innerHTML = `
+      <div class="d-head">
+        <div class="d-img">${imgHTML(bike)}</div>
+        <div class="d-title">
+          <h2 id="d-name">${esc(bike.name)}</h2>
+          <div class="d-tags">${bike.ebike ? `<span class="tag e-flag"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M8.5 1 L1.5 10 H6.5 L5.5 17 L12.5 8 H7.5 Z" fill="currentColor"/></svg>E-Bike</span>` : ""}<span class="tag">${esc(bike.typ)}</span><span class="tag">${esc(bike.form)}</span><span class="tag">${esc(bike.schaltung)}</span></div>
+          <div class="d-reco">
+            <div class="d-reco-top"><b class="num">Empfohlen: ${sizeLabel(f.size)}</b>${stockBadge(f, bike)}</div>
+            <div style="margin-top:6px"><span class="badge fit-${f.level.n}">${f.level.txt} · ${f.score} / 100</span></div>
+            <ul>${f.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+          </div>
+        </div>
+        <button class="close" type="button" aria-label="Schließen">×</button>
+      </div>
+      <div class="d-body">
+        <div>
+          <h3>Größen und Passung</h3>
+          <div class="tbl-wrap"><table class="geo">
+            <thead><tr><th>Größe</th><th>Rahmenhöhe</th><th>Oberrohr</th><th>Überstandshöhe</th><th>Überstand</th><th>Bestand</th><th>Passung</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table></div>
+          <p class="targets-note">Ideal für diese Person: Rahmenhöhe ${fmt(t.rh)} cm, Oberrohr ${Math.round(t.ot)} mm${bike.form === "Tiefeinsteiger" ? "" : ", Überstandshöhe höchstens " + fmt(t.maxUeh / 10) + " cm"}.</p>
+        </div>
+        <div>
+          <h3>Ausstattung</h3>
+          <dl class="comp">${comps}</dl>
+        </div>
+      </div>`;
+    dlg.querySelector(".close").addEventListener("click", () => dlg.close());
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  document.addEventListener("click", e => {
+    const t = e.target.closest(".tile");
+    if (t) openDetail(t.dataset.id, t.dataset.size);
+  });
+
+  /* ======================= Navigation ======================= */
+  function go(n) {
+    state.step = n;
+    $("#step1").hidden = n !== 1;
+    $("#step2").hidden = n !== 2;
+    $("#tab1").toggleAttribute("aria-current", n === 1); if (n === 1) $("#tab1").setAttribute("aria-current", "step");
+    $("#tab2").toggleAttribute("aria-current", n === 2); if (n === 2) $("#tab2").setAttribute("aria-current", "step");
+    if (n === 2) renderStep2(); else renderStep1();
+    try { if (location.hash !== "#schritt-" + n) history.replaceState(null, "", "#schritt-" + n); } catch (e) {}
+    window.scrollTo({ top: 0 });
+  }
+  document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => go(+b.dataset.step)));
+  document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => go(+b.dataset.goto)));
+  window.addEventListener("hashchange", () => { const m = location.hash.match(/schritt-(\d)/); if (m && +m[1] !== state.step) go(+m[1]); });
+
+  buildChips("chips-typ", KATEGORIEN, state.typen, "typ");
+  buildChips("chips-form", FORMEN, state.formen, "form");
+  $("#ebike").addEventListener("change", e => {
+    state.ebike = e.target.checked;
+    $("#ebike-state").textContent = state.ebike ? "Ja" : "Nein";
+    state.showPortfolio = false;
+    renderResults();
+  });
+  buildChips("chips-schaltung", SCHALTUNGEN, state.schaltungen, "schaltung");
+  syncInputs();
+  const m = location.hash.match(/schritt-(\d)/);
+  go(m && m[1] === "2" ? 2 : 1);
+  verbindeDatenquellen();
+})();
+</script>

@@ -1,0 +1,234 @@
+{
+  "stand": "2026-11-27T10:00:00+01:00",
+  "quelle": "Beispiel",
+  "artikel": [
+    {
+      "artikelnr": "STADTLAEUFER-N7-45",
+      "lager": 1
+    },
+    {
+      "artikelnr": "STADTLAEUFER-N7-50",
+      "lager": 2
+    },
+    {
+      "artikelnr": "STADTLAEUFER-N7-55",
+      "lager": 0
+    },
+    {
+      "artikelnr": "STADTLAEUFER-N7-60",
+      "lager": 1
+    },
+    {
+      "artikelnr": "STADTLAEUFER-N7-WAVE-45",
+      "lager": 2
+    },
+    {
+      "artikelnr": "STADTLAEUFER-N7-WAVE-50",
+      "lager": 1
+    },
+    {
+      "artikelnr": "STADTLAEUFER-N7-WAVE-55",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-30-50",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-30-55",
+      "lager": 1
+    },
+    {
+      "artikelnr": "FERNWEH-30-60",
+      "lager": 1
+    },
+    {
+      "artikelnr": "FERNWEH-30-65",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-30-TRAPEZ-45",
+      "lager": 1
+    },
+    {
+      "artikelnr": "FERNWEH-30-TRAPEZ-50",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-30-TRAPEZ-55",
+      "lager": 2
+    },
+    {
+      "artikelnr": "FERNWEH-30-TRAPEZ-60",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-R14-50",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-R14-55",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-R14-60",
+      "lager": 1
+    },
+    {
+      "artikelnr": "FERNWEH-R14-65",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-E5-WAVE-45",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-E5-WAVE-50",
+      "lager": 1
+    },
+    {
+      "artikelnr": "FERNWEH-E5-WAVE-55",
+      "lager": 1
+    },
+    {
+      "artikelnr": "SCHOTTER-GR1-XS",
+      "lager": 1
+    },
+    {
+      "artikelnr": "SCHOTTER-GR1-S",
+      "lager": 0
+    },
+    {
+      "artikelnr": "SCHOTTER-GR1-M",
+      "lager": 1
+    },
+    {
+      "artikelnr": "SCHOTTER-GR1-L",
+      "lager": 1
+    },
+    {
+      "artikelnr": "SCHOTTER-GR1-XL",
+      "lager": 0
+    },
+    {
+      "artikelnr": "KIESEL-SINGLE-50",
+      "lager": 0
+    },
+    {
+      "artikelnr": "KIESEL-SINGLE-54",
+      "lager": 1
+    },
+    {
+      "artikelnr": "KIESEL-SINGLE-58",
+      "lager": 1
+    },
+    {
+      "artikelnr": "KIESEL-SINGLE-62",
+      "lager": 0
+    },
+    {
+      "artikelnr": "WURZELWERK-T2-S",
+      "lager": 0
+    },
+    {
+      "artikelnr": "WURZELWERK-T2-M",
+      "lager": 1
+    },
+    {
+      "artikelnr": "WURZELWERK-T2-L",
+      "lager": 1
+    },
+    {
+      "artikelnr": "WURZELWERK-T2-XL",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-E8-50",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-E8-55",
+      "lager": 1
+    },
+    {
+      "artikelnr": "FERNWEH-E8-60",
+      "lager": 1
+    },
+    {
+      "artikelnr": "WURZELWERK-E-T2-S",
+      "lager": 0
+    },
+    {
+      "artikelnr": "WURZELWERK-E-T2-M",
+      "lager": 1
+    },
+    {
+      "artikelnr": "WURZELWERK-E-T2-L",
+      "lager": 0
+    },
+    {
+      "artikelnr": "WURZELWERK-E-T2-XL",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-30-TALL-65",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-30-TALL-70",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-30-TALL-75",
+      "lager": 0
+    },
+    {
+      "artikelnr": "STADTLAEUFER-KOMPAKT-41",
+      "lager": 0
+    },
+    {
+      "artikelnr": "STADTLAEUFER-KOMPAKT-45",
+      "lager": 0
+    },
+    {
+      "artikelnr": "SCHOTTER-GR2-S",
+      "lager": 0
+    },
+    {
+      "artikelnr": "SCHOTTER-GR2-M",
+      "lager": 0
+    },
+    {
+      "artikelnr": "SCHOTTER-GR2-L",
+      "lager": 0
+    },
+    {
+      "artikelnr": "SCHOTTER-GR2-XL",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-R14-TRAPEZ-45",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-R14-TRAPEZ-50",
+      "lager": 0
+    },
+    {
+      "artikelnr": "FERNWEH-R14-TRAPEZ-55",
+      "lager": 0
+    },
+    {
+      "artikelnr": "PENDLER-E-50",
+      "lager": 0
+    },
+    {
+      "artikelnr": "PENDLER-E-55",
+      "lager": 0
+    },
+    {
+      "artikelnr": "PENDLER-E-60",
+      "lager": 0
+    }
+  ]
+}
