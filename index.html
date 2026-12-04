@@ -31,7 +31,8 @@
   --bad: #b4462f;
   --figure-avg: #b9c1b4;
   --stage: #5d6858;        /* Hintergrund der Proportionsfigur */
-  --stage-avg: #262c23;    /* Durchschnittsfigur, gestrichelt */
+  --stage-avg: #262c23;
+  --figure-shade: #1a1f18; /* Schatten der Durchschnittsfigur (Normalproportion) */
   --shadow: 0 1px 2px rgba(45,52,41,.06), 0 6px 18px rgba(45,52,41,.07);
   --font: "PalanquinLokal", "Palanquin", "Segoe UI", system-ui, -apple-system, sans-serif;
   --radius: 10px;
@@ -41,7 +42,7 @@
     --green-ink: #c9df3c; --green-soft: #343d1c;
     --bg: #1b2019; --surface: #242a22; --line: #394235; --fg: #eef1ea; --muted: #a8b2a2;
     --on-green: #1f251c; --head-bg: #2a3227; --head-fg: #ffffff;
-    --warn: #e2a84b; --warn-soft: #3b3220; --bad: #e07a63; --figure-avg: #7d8877; --stage: #343c31; --stage-avg: #a3ad9d;
+    --warn: #e2a84b; --warn-soft: #3b3220; --bad: #e07a63; --figure-avg: #7d8877; --stage: #343c31; --stage-avg: #a3ad9d; --figure-shade: #000000;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
     color-scheme: dark;
   }
@@ -50,7 +51,7 @@
   --green-ink: #c9df3c; --green-soft: #343d1c;
   --bg: #1b2019; --surface: #242a22; --line: #394235; --fg: #eef1ea; --muted: #a8b2a2;
   --on-green: #1f251c; --head-bg: #2a3227; --head-fg: #ffffff;
-  --warn: #e2a84b; --warn-soft: #3b3220; --bad: #e07a63; --figure-avg: #7d8877; --stage: #343c31; --stage-avg: #a3ad9d;
+  --warn: #e2a84b; --warn-soft: #3b3220; --bad: #e07a63; --figure-avg: #7d8877; --stage: #343c31; --stage-avg: #a3ad9d; --figure-shade: #000000;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
   color-scheme: dark;
 }
@@ -114,7 +115,7 @@ input[type="range"] { width: 100%; accent-color: var(--green); margin: 4px 0 0; 
 .vitruv { width: 100%; max-width: 580px; aspect-ratio: 1.6 / 1.4; display: block; margin: 0 auto; background: var(--stage); border-radius: var(--radius); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--muted); justify-content: center; margin-top: 6px; }
 .legend i { display: inline-block; width: 22px; height: 10px; background: #fff; border: 1px solid var(--line); border-radius: 2px; vertical-align: middle; margin-right: 6px; }
-.legend i.avg { height: 0; background: none; border: 0; border-top: 2px dashed var(--stage-avg); border-radius: 0; }
+.legend i.avg { background: var(--figure-shade); opacity: .45; border: 0; }
 .legend i.hl { height: 0; background: none; border: 0; border-top: 3px solid var(--green); border-radius: 0; }
 .traits { display: grid; gap: 12px; }
 .trait { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; background: var(--bg); }
@@ -698,19 +699,15 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     return s;
   }
 
-  // Durchschnittsfigur: schlichte gestrichelte Kontur, beide Haltungen
+  // Durchschnittsfigur: dunkler, halbtransparenter Schatten in Normalproportion bei gleicher Größe,
+  // über die Kundenfigur gelegt. Deckkraft auf der Gruppe, damit Überlappungen gleichmäßig dunkel bleiben.
   function averageSVG(p) {
     let s = `<g class="avg">`;
     [-1, 1].forEach(side => {
-      [DIR_FLAT(side), DIR_UP(side)].forEach((d, i) => {
-        s += `<path class="${i ? "faint" : ""}" d="${armOutline(side, d, p.armF)}"/>`;
-      });
-      [DIR_DOWN, DIR_SPREAD(side)].forEach((d, i) => {
-        const hip = along({ x: side * 0.048, y: p.hipY }, d, 0.05), end = along(hip, d, p.legLen - 0.068);
-        s += `<path class="${i ? "faint" : ""}" d="${capsuleOpen(hip.x, hip.y, end.x, end.y, 0.1, 0.036)}"/>`;
-      });
+      const a = armParts(side, DIR_FLAT(side), p.armF), l = legParts(side, DIR_DOWN, p);
+      s += a.d.concat(l.d).map(d => `<path d="${d}"/>`).join("") + l.foot;
     });
-    s += `<path d="${torsoPath(p)}"/><ellipse cx="0" cy="0.066" rx="0.05" ry="0.064"/>`;
+    s += `<path d="${torsoPath(p)}"/><path d="${capsule(0, 0.1, 0, 0.15, 0.05, 0.056)}"/><ellipse cx="0" cy="0.066" rx="0.05" ry="0.064"/>`;
     return s + `</g>`;
   }
 
@@ -736,8 +733,8 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
       .body-hi path,.body-hi ellipse{fill:var(--green);stroke:none}
       .detail path,.detail circle{fill:none;stroke:var(--stage);stroke-opacity:.38;stroke-width:${ln(0.0028)};stroke-linecap:round}
       .detail circle{fill:var(--stage);fill-opacity:.38;stroke:none}
-      .avg path,.avg ellipse{fill:none;stroke:var(--stage-avg);stroke-width:${ln(0.0045)};stroke-dasharray:${ln(0.014)} ${ln(0.009)};stroke-linecap:round;stroke-linejoin:round}
-      .avg .faint{opacity:.55}
+      .avg{opacity:.24}
+      .avg path,.avg ellipse{fill:var(--figure-shade);stroke:none}
       .grid{stroke:rgba(255,255,255,.45);stroke-width:0.003}
       .gl{fill:rgba(255,255,255,.5);font:500 0.026px var(--font,sans-serif)}
       .dim{stroke:rgba(255,255,255,.7);stroke-width:0.0035}
