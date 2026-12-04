@@ -39,3 +39,13 @@ Windows geschützt“: auf **Weitere Informationen** → **Trotzdem ausführen**
 *Actions → Windows-Programm bauen → Run workflow* starten. GitHub baut Installer und portable Version und legt
 sie unter *Releases* ab. Lokal unter Windows geht es auch: `npm ci` und `npm run build:win` (Ergebnis in `dist/`).
 Zum Ausprobieren ohne Bauen: `npm start`.
+
+**Automatische Updates** (ab Version 1.1.0):
+- Beim Start sucht das Programm im neuesten GitHub-Release nach einer höheren Versionsnummer.
+- Die **installierte Version** lädt das Update im Hintergrund (Fortschritt in der Taskleiste) und fragt dann
+  „Jetzt neu starten“ oder „Später“. Bei „Später“ wird es beim nächsten Beenden installiert.
+- Die **portable Version** kann sich nicht selbst ersetzen; sie zeigt nur einen Hinweis mit Link zur Download-Seite.
+- Ohne Internet passiert beim Start nichts. Manuell: *Hilfe → Nach Updates suchen*.
+- Voraussetzung: Das Repo ist öffentlich (das Programm fragt GitHub ohne Zugangsdaten ab), und im Release
+  liegen `latest.yml` und die `.blockmap`-Datei – das erledigt der Workflow automatisch.
+- Ein Update kommt nur an, wenn die Versionsnummer in `package.json` erhöht wurde.

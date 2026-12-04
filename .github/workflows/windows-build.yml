@@ -4,6 +4,8 @@ name: Windows-Programm bauen
 # Start: "Actions" → "Windows-Programm bauen" → "Run workflow" (oder Push eines Tags v…).
 # Ergebnis: Release "v<version aus package.json>" mit Installer und portabler .exe unter "Releases".
 # Gibt es das Release schon, werden die Dateien ersetzt.
+# latest.yml + .blockmap braucht das Programm für die automatische Update-Suche.
+# Für ein Update: vorher "version" in package.json erhöhen, sonst findet das Programm nichts Neues.
 on:
   push:
     tags: ["v*"]
@@ -28,6 +30,8 @@ jobs:
           name: PedalwErgonomie-Windows
           path: |
             dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
           if-no-files-found: error
       - name: Release mit Downloads anlegen oder aktualisieren
         shell: bash
@@ -36,9 +40,9 @@ jobs:
         run: |
           TAG="v$(node -p "require('./package.json').version")"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/*.exe --clobber
+            gh release upload "$TAG" dist/*.exe dist/*.blockmap dist/latest.yml --clobber
           else
-            gh release create "$TAG" dist/*.exe --target "$GITHUB_SHA" \
+            gh release create "$TAG" dist/*.exe dist/*.blockmap dist/latest.yml --target "$GITHUB_SHA" \
               --title "PedalwErgonomie $TAG" \
               --notes "Windows-Installer (Setup) und portable Version (ohne Installation). Datenordner: Dokumente\\PedalwErgonomie"
           fi
