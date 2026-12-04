@@ -1,9 +1,9 @@
 name: Windows-Programm bauen
 
 # Baut PedalwErgonomie als Windows-Installer und als portable .exe.
-# - Bei einem Versions-Tag (z. B. v1.0.1) landen beide Dateien als Download unter "Releases".
-# - Über "Actions" → "Windows-Programm bauen" → "Run workflow" lässt sich jederzeit ein Testbau starten
-#   (Dateien dann unter "Artifacts" des Laufs).
+# Start: "Actions" → "Windows-Programm bauen" → "Run workflow" (oder Push eines Tags v…).
+# Ergebnis: Release "v<version aus package.json>" mit Installer und portabler .exe unter "Releases".
+# Gibt es das Release schon, werden die Dateien ersetzt.
 on:
   push:
     tags: ["v*"]
@@ -29,12 +29,16 @@ jobs:
           path: |
             dist/*.exe
           if-no-files-found: error
-      - name: Release mit Downloads anlegen
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Release mit Downloads anlegen oder aktualisieren
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.exe \
-            --title "PedalwErgonomie $GITHUB_REF_NAME" \
-            --notes "Windows-Installer (Setup) und portable Version (ohne Installation). Datenordner: Dokumente\\PedalwErgonomie"
+          TAG="v$(node -p "require('./package.json').version")"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.exe --clobber
+          else
+            gh release create "$TAG" dist/*.exe --target "$GITHUB_SHA" \
+              --title "PedalwErgonomie $TAG" \
+              --notes "Windows-Installer (Setup) und portable Version (ohne Installation). Datenordner: Dokumente\\PedalwErgonomie"
+          fi

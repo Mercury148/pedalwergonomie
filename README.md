@@ -35,7 +35,7 @@ Windows geschützt“: auf **Weitere Informationen** → **Trotzdem ausführen**
   `AUSGABE="%USERPROFILE%\Documents\PedalwErgonomie\lager.json"`
 - nach Änderungen *Datei → Daten neu laden* (F5)
 
-**Neue Version bauen:** Versionsnummer in `package.json` erhöhen, committen und einen Tag pushen,
-z. B. `git tag v1.0.1 && git push origin v1.0.1`. GitHub baut dann Installer und portable Version und legt sie
-unter *Releases* ab. Lokal unter Windows geht es auch: `npm ci` und `npm run build:win` (Ergebnis in `dist/`).
+**Neue Version bauen:** Versionsnummer in `package.json` erhöhen und committen, dann auf GitHub unter
+*Actions → Windows-Programm bauen → Run workflow* starten. GitHub baut Installer und portable Version und legt
+sie unter *Releases* ab. Lokal unter Windows geht es auch: `npm ci` und `npm run build:win` (Ergebnis in `dist/`).
 Zum Ausprobieren ohne Bauen: `npm start`.
