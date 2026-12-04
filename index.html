@@ -5,6 +5,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Palanquin:wght@300;400;500;600;700&display=swap">
 <style>
+/* Schrift lokal mitgeliefert (offline, Desktop-App); Google Fonts bleibt als Rückfall */
+@font-face { font-family: "PalanquinLokal"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/palanquin-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "PalanquinLokal"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/palanquin-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "PalanquinLokal"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/palanquin-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "PalanquinLokal"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/palanquin-latin-700-normal.woff2") format("woff2"); }
+</style>
+<style>
 /* Layout: Kopfband in Pedalwerk-Grau, darunter zweistufiger Ablauf (Körpermaße → Wunschrad & Ergebnisse), Ergebnisse als Kachelraster */
 :root {
   --green: #adc611;        /* Pedalwerk Grün – Flächen, Markierungen */
@@ -26,7 +33,7 @@
   --stage: #5d6858;        /* Hintergrund der Proportionsfigur */
   --stage-avg: #262c23;    /* Durchschnittsfigur, gestrichelt */
   --shadow: 0 1px 2px rgba(45,52,41,.06), 0 6px 18px rgba(45,52,41,.07);
-  --font: "Palanquin", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font: "PalanquinLokal", "Palanquin", "Segoe UI", system-ui, -apple-system, sans-serif;
   --radius: 10px;
 }
 @media (prefers-color-scheme: dark) {
@@ -49,6 +56,8 @@
 }
 
 * { box-sizing: border-box; }
+html, body { margin: 0; }
+[hidden] { display: none !important; }
 body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.5; }
 h1, h2, h3 { line-height: 1.15; text-wrap: balance; margin: 0; }
 button, input { font: inherit; color: inherit; }
@@ -393,7 +402,10 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
    *   2. LAGER_URL – eigener Endpunkt, nur wenn die Seite auf eigenem Server läuft
    */
   const LAGER_URL = ""; // z. B. "https://api.pedalwerk.de/radfinder/lager.json"
-  const STAMM = Array.isArray(window.BESTAND) ? window.BESTAND : [];
+  // Windows-App: eigener Datenordner (Dokumente\PedalwErgonomie) kann bestand.js und lager.json ersetzen
+  const DESKTOP = window.pwDesktop && typeof window.pwDesktop === "object" ? window.pwDesktop : null;
+  const STAMM = DESKTOP && Array.isArray(DESKTOP.bestand) && DESKTOP.bestand.length ? DESKTOP.bestand
+    : Array.isArray(window.BESTAND) ? window.BESTAND : [];
   let BIKES = STAMM;
   const quelle = { art: "beispiel", stand: null, anzahl: 0 };
 
@@ -423,13 +435,14 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     if (state.step === 2) renderResults();
   }
   function quelleText() {
-    if (quelle.art === "beispiel") return "Lagerdaten: Beispieldaten";
-    let t = "Lagerdaten live" + (quelle.art === "url" ? " (Endpunkt)" : "");
+    if (quelle.art === "beispiel") return DESKTOP && DESKTOP.bestandAusOrdner ? "Lagerdaten: aus bestand.js im Datenordner" : "Lagerdaten: Beispieldaten";
+    let t = quelle.art === "datei" ? "Lagerdaten aus lager.json" : "Lagerdaten live" + (quelle.art === "url" ? " (Endpunkt)" : "");
     const d = quelle.stand ? new Date(quelle.stand) : null;
     if (d && !isNaN(d)) t += " · Stand " + d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     return t;
   }
   async function verbindeDatenquellen() {
+    if (DESKTOP && DESKTOP.lager) { uebernehmeLagerdaten(DESKTOP.lager, "datei"); return; }
     if (LAGER_URL) {
       try {
         const r = await fetch(LAGER_URL, { cache: "no-store" });
@@ -796,6 +809,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     try { localStorage.setItem("radfinder", JSON.stringify({ h: state.h, leg: state.leg, arm: state.arm, legSet: state.legSet, armSet: state.armSet })); } catch (e) {}
   }
 
+  function devKlasse(x) { return Math.abs(x - 1) < 0.015 ? "zero" : x > 1 ? "plus" : "minus"; }
   function devSpan(el, x) {
     el.textContent = pct(x) + " zum Ø";
     el.className = "dev " + (Math.abs(x - 1) < 0.015 ? "zero" : x > 1 ? "plus" : "minus");
@@ -963,9 +977,9 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     const { legI, armI, reachI } = indices();
     $("#cust-dl").innerHTML = `
       <dt>Größe</dt><dd>${fmt(state.h)} cm</dd>
-      <dt>Schritt</dt><dd>${fmt(state.leg)} cm <span class="dev ${legI >= 1 ? "plus" : "minus"}">${pct(legI)}</span></dd>
-      <dt>Arm</dt><dd>${fmt(state.arm)} cm <span class="dev ${armI >= 1 ? "plus" : "minus"}">${pct(armI)}</span></dd>
-      <dt>Reichweite</dt><dd><span class="dev ${reachI >= 1 ? "plus" : "minus"}">${pct(reachI)}</span></dd>`;
+      <dt>Schritt</dt><dd>${fmt(state.leg)} cm <span class="dev ${devKlasse(legI)}">${pct(legI)}</span></dd>
+      <dt>Arm</dt><dd>${fmt(state.arm)} cm <span class="dev ${devKlasse(armI)}">${pct(armI)}</span></dd>
+      <dt>Reichweite</dt><dd><span class="dev ${devKlasse(reachI)}">${pct(reachI)}</span></dd>`;
     const rows = Object.keys(TYP).map(t => { const x = targetsFor(t); return `<tr><td>${t}</td><td>${fmt(x.rh)}</td><td>${Math.round(x.ot)}</td></tr>`; }).join("");
     $("#targets").innerHTML = `<thead><tr><th>Typ</th><th>RH cm</th><th>OR mm</th></tr></thead><tbody>${rows}</tbody>`;
     $("#targets-note").textContent = "RH = Rahmenhöhe, OR = Oberrohr. Max. Überstandshöhe des Rahmens: " + fmt((state.leg * 10 + SHOE_MM - 20) / 10) + " cm (MTB " + fmt((state.leg * 10 + SHOE_MM - 50) / 10) + " cm).";

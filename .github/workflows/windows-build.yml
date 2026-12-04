@@ -1,0 +1,40 @@
+name: Windows-Programm bauen
+
+# Baut PedalwErgonomie als Windows-Installer und als portable .exe.
+# - Bei einem Versions-Tag (z. B. v1.0.1) landen beide Dateien als Download unter "Releases".
+# - Über "Actions" → "Windows-Programm bauen" → "Run workflow" lässt sich jederzeit ein Testbau starten
+#   (Dateien dann unter "Artifacts" des Laufs).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --win --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PedalwErgonomie-Windows
+          path: |
+            dist/*.exe
+          if-no-files-found: error
+      - name: Release mit Downloads anlegen
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.exe \
+            --title "PedalwErgonomie $GITHUB_REF_NAME" \
+            --notes "Windows-Installer (Setup) und portable Version (ohne Installation). Datenordner: Dokumente\\PedalwErgonomie"

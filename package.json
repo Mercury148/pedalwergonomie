@@ -1,0 +1,40 @@
+{
+  "name": "pedalwergonomie",
+  "productName": "PedalwErgonomie",
+  "version": "1.0.0",
+  "description": "Größenberatung für Fahrräder: Proportionen als Vitruv-Figur, passende Räder aus Lager und Portfolio",
+  "author": "Pedalwerk",
+  "private": true,
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "de.pedalwerk.pedalwergonomie",
+    "productName": "PedalwErgonomie",
+    "copyright": "Pedalwerk",
+    "directories": { "output": "dist", "buildResources": "desktop/build" },
+    "files": ["index.html", "bestand.js", "fonts/**", "desktop/main.js", "desktop/preload.js", "package.json"],
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "desktop/build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PedalwErgonomie",
+      "artifactName": "PedalwErgonomie-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "PedalwErgonomie-${version}-portable.exe"
+    }
+  }
+}

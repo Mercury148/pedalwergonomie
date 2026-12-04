@@ -12,5 +12,30 @@ Portfolio mit berechneter Rahmengröße vorgeschlagen.
 | `sync/lager-sync.mjs` | Skript, das Lagerbestände aus der Warenwirtschaft holt und umwandelt |
 | `sync/beispiel-lager.json` | Beispiel für das Lagerdaten-Format |
 | `thumb.jpg` | Vorschaubild für die Artifact-Galerie |
+| `fonts/` | Schrift Palanquin (SIL Open Font License), damit alles offline funktioniert |
+| `desktop/` | Windows-Programm (Electron): Programmfenster, Menü, Datenordner, Symbol |
+| `.github/workflows/windows-build.yml` | baut die .exe automatisch auf GitHub |
 
 Lokal ansehen: `index.html` im Browser öffnen.
+
+## Windows-Programm
+
+Das Programm läuft komplett offline und braucht weder Browser noch Claude.
+
+**Herunterladen:** auf GitHub unter *Releases* die neueste Version öffnen:
+- `PedalwErgonomie-Setup-<version>.exe` – Installer mit Startmenü- und Desktop-Verknüpfung
+- `PedalwErgonomie-<version>-portable.exe` – ohne Installation, z. B. vom USB-Stick
+
+Die Dateien sind nicht signiert. Windows zeigt beim ersten Start deshalb „Der Computer wurde durch
+Windows geschützt“: auf **Weitere Informationen** → **Trotzdem ausführen** klicken.
+
+**Datenordner:** `Dokumente\PedalwErgonomie` (im Programm: *Datei → Datenordner öffnen*).
+- `bestand.js` dort ablegen, um die mitgelieferten Räder zu ersetzen (gleiches Format wie hier im Repository)
+- `lager.json` dort ablegen für aktuelle Lagerzahlen (Format siehe `SCHNITTSTELLE.md`), z. B. per Sync-Skript:
+  `AUSGABE="%USERPROFILE%\Documents\PedalwErgonomie\lager.json"`
+- nach Änderungen *Datei → Daten neu laden* (F5)
+
+**Neue Version bauen:** Versionsnummer in `package.json` erhöhen, committen und einen Tag pushen,
+z. B. `git tag v1.0.1 && git push origin v1.0.1`. GitHub baut dann Installer und portable Version und legt sie
+unter *Releases* ab. Lokal unter Windows geht es auch: `npm ci` und `npm run build:win` (Ergebnis in `dist/`).
+Zum Ausprobieren ohne Bauen: `npm start`.
