@@ -568,19 +568,58 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   }
   const along = (o, d, t) => ({ x: o.x + d.x * t, y: o.y + d.y * t });
 
+  // Hand: Umriss in Handlängen-Einheiten (u entlang des Arms, t quer; Daumen bei t<0),
+  // Finger anliegend wie im Original, Daumen leicht abgespreizt.
+  // Liefert Pfadstücke vom Handgelenk (t>0) um die Hand herum zurück zum Handgelenk (t<0).
+  const HAND_W = 0.15;                      // halbe Handgelenksbreite
+  const handForm = einzeln => {
+    const P = 0.5, hk = 0.19;               // Handflächenlänge, halbe Knöchelbreite
+    const finger = [                         // [Mitte t, halbe Breite, Spitze u] – Kleiner → Zeige
+      [0.138, 0.038, 0.8], [0.048, 0.044, 0.94], [-0.044, 0.046, 1], [-0.134, 0.043, 0.93]
+    ];
+    const seg = [["M", [0, HAND_W]], ["Q", [0.26, HAND_W + 0.05], [P - 0.08, hk]]];
+    if (!einzeln) seg.push(["L", [0.74, 0.178]], ["Q", [1, 0.17], [1, -0.01]], ["Q", [1, -0.177], [0.84, -0.177]]);
+    else finger.forEach(([c, r, tip], i) => {
+      seg.push(["L", [tip - r * 1.1, c + r]], ["Q", [tip, c + r], [tip, c]], ["Q", [tip, c - r], [tip - r * 1.1, c - r]]);
+      const nx = finger[i + 1];
+      if (nx) seg.push(["L", [P + 0.1 + (i === 0 ? -0.03 : 0), (c - r + nx[0] + nx[1]) / 2]]);
+    });
+    // Zeigefinger-Ansatz, Daumenballen, Daumen (30° abgespreizt), zurück zum Handgelenk
+    const B = [0.25, -0.13], d = [Math.cos(Math.PI / 6), -Math.sin(Math.PI / 6)], e = [-d[1], d[0]], L = 0.36, r = 0.052;
+    const at = (l, q) => [B[0] + d[0] * l + e[0] * q, B[1] + d[1] * l + e[1] * q];
+    seg.push(["L", [P - 0.04, -hk + 0.012]], ["Q", [0.42, -0.19], at(L * 0.55, r)], ["L", at(L - r, r)],
+             ["Q", at(L, r), at(L, 0)], ["Q", at(L, -r), at(L - r, -r)], ["L", at(0.02, -r)],
+             ["Q", [0.07, -HAND_W - 0.045], [0, -HAND_W]]);
+    return seg;
+  };
+  const HAND = handForm(true), HAND_KONTUR = handForm(false);   // gefüllt mit Fingern, Kontur schlicht
+  function handPath(wrist, dir, side, lh, closed) {
+    const n = { x: -dir.y, y: dir.x }, sg = side;   // Daumen liegt oben (gespiegelt je Seite)
+    const pt = ([u, t]) => f4(wrist.x + dir.x * u * lh + n.x * t * lh * sg) + " " + f4(wrist.y + dir.y * u * lh + n.y * t * lh * sg);
+    const d = (closed ? HAND : HAND_KONTUR).map(([c, ...ps], i) => (i === 0 && !closed ? "L" : c) + ps.map(pt).join(" ")).join("");
+    return closed ? d + "Z" : d;
+  }
+  // Arm nur als Kontur (Geisterpose, Durchschnitt): Schulter → Handgelenk → Hand → zurück
+  function armOutline(side, dir, armF) {
+    const base = along({ x: side * (SH_X - 0.02), y: SH_Y + 0.012 }, dir, 0.03);
+    const root0 = { x: side * (SH_X - 0.02), y: SH_Y + 0.012 }, len = armF + 0.02, lh = 0.28 * armF;
+    const wrist = along(root0, dir, len - lh), n = { x: -dir.y, y: dir.x }, a = 0.025 * side, b = HAND_W * lh * side;
+    return `M${f4(base.x + n.x * a)} ${f4(base.y + n.y * a)}L${f4(wrist.x + n.x * b)} ${f4(wrist.y + n.y * b)}` +
+      handPath(wrist, dir, side, lh, false) + `L${f4(base.x - n.x * a)} ${f4(base.y - n.y * a)}`;
+  }
+
   // Arm: Wurzel im Schultergelenk, Fingerspitze in Länge len (ab Schultereck gemessen)
   function armParts(side, dir, armF) {
     const root = { x: side * (SH_X - 0.02), y: SH_Y + 0.012 };
     const len = armF + 0.02;
     const hand = 0.28 * armF;
     const elbow = along(root, dir, (len - hand) * 0.47), wrist = along(root, dir, len - hand);
-    const tip = along(root, dir, len - 0.011);
     return {
       tip: along(root, dir, len),
       elbow, wrist,
       d: [capsule(root.x, root.y, elbow.x, elbow.y, 0.058, 0.044),
           capsule(elbow.x, elbow.y, wrist.x, wrist.y, 0.046, 0.03),
-          capsule(wrist.x, wrist.y, tip.x, tip.y, 0.034, 0.022)]
+          handPath(wrist, dir, side, hand, true)]
     };
   }
   // Bein: Hüftgelenk bis Boden; Fuß als flache Ellipse
@@ -629,9 +668,8 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     s += `<g class="ghost">`;
     [-1, 1].forEach(side => {
       const du = DIR_UP(side), ds = DIR_SPREAD(side);
-      const r = along({ x: side * (SH_X - 0.02), y: SH_Y + 0.012 }, du, 0.03), t = along(r, du, p.armF - 0.021);
       const h = along({ x: side * 0.048, y: p.hipY }, ds, 0.06), e = along(h, ds, p.legLen - 0.078);
-      s += `<path d="${capsuleOpen(r.x, r.y, t.x, t.y, 0.05, 0.022)}"/><path d="${capsuleOpen(h.x, h.y, e.x, e.y, 0.094, 0.034)}"/>` + legParts(side, ds, p).foot;
+      s += `<path d="${armOutline(side, du, p.armF)}"/><path d="${capsuleOpen(h.x, h.y, e.x, e.y, 0.094, 0.034)}"/>` + legParts(side, ds, p).foot;
     });
     s += `</g>`;
     const parts = side => ({ a: armParts(side, DIR_FLAT(side), p.armF), l: legParts(side, DIR_DOWN, p) });
@@ -657,7 +695,6 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     s += `<path d="M0 ${f4(S + 0.03)}L0 ${f4(waist + 0.015)}"/>`;
     s += `<circle cx="0" cy="${f4(navel)}" r="0.0045"/>`;
     s += `</g>`;
-    s += `<circle cx="${f4(Rt.a.tip.x)}" cy="${f4(Rt.a.tip.y)}" r="0.017" class="tipdot"/>`;
     return s;
   }
 
@@ -666,8 +703,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     let s = `<g class="avg">`;
     [-1, 1].forEach(side => {
       [DIR_FLAT(side), DIR_UP(side)].forEach((d, i) => {
-        const root = along({ x: side * (SH_X - 0.02), y: SH_Y + 0.012 }, d, 0.03), tip = along(root, d, p.armF - 0.01 - 0.011);
-        s += `<path class="${i ? "faint" : ""}" d="${capsuleOpen(root.x, root.y, tip.x, tip.y, 0.05, 0.022)}"/>`;
+        s += `<path class="${i ? "faint" : ""}" d="${armOutline(side, d, p.armF)}"/>`;
       });
       [DIR_DOWN, DIR_SPREAD(side)].forEach((d, i) => {
         const hip = along({ x: side * 0.048, y: p.hipY }, d, 0.05), end = along(hip, d, p.legLen - 0.068);
@@ -700,7 +736,6 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
       .body-hi path,.body-hi ellipse{fill:var(--green);stroke:none}
       .detail path,.detail circle{fill:none;stroke:var(--stage);stroke-opacity:.38;stroke-width:${ln(0.0028)};stroke-linecap:round}
       .detail circle{fill:var(--stage);fill-opacity:.38;stroke:none}
-      .tipdot{fill:var(--green);stroke:#fff;stroke-width:${ln(0.005)}}
       .avg path,.avg ellipse{fill:none;stroke:var(--stage-avg);stroke-width:${ln(0.0045)};stroke-dasharray:${ln(0.014)} ${ln(0.009)};stroke-linecap:round;stroke-linejoin:round}
       .avg .faint{opacity:.55}
       .grid{stroke:rgba(255,255,255,.45);stroke-width:0.003}

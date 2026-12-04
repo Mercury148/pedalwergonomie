@@ -1,7 +1,7 @@
 {
   "name": "pedalwergonomie",
   "productName": "PedalwErgonomie",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Größenberatung für Fahrräder: Proportionen als Vitruv-Figur, passende Räder aus Lager und Portfolio",
   "author": "Pedalwerk",
   "private": true,
