@@ -39,6 +39,60 @@ Eine Beispieldatei liegt unter `sync/beispiel-lager.json`.
 
 ## Wie die Daten in die Seite kommen
 
+### Im Windows-Programm – Bestand aus dem Online-Shop spiegeln
+
+Solange es keine Schnittstelle zur Warenwirtschaft gibt, liest das Programm die Kategorieseiten des
+e-vendo-Shops (shop.pedalwerk.de):
+
+1. Unter **Datei → Lager-Verbindung einrichten …** als Quelle **Online-Shop** wählen.
+2. Die Adressen der Kategorieseiten eintragen, eine pro Zeile, so wie sie in der Browserzeile stehen, z. B.
+   `https://shop.pedalwerk.de/E-Bikes/E-Cross-E-Gravel.htm?a=catalog&p=1051`.
+3. **Verbindung testen** listet alle gefundenen Artikel und Größen mit Shop-Artikelnummer und Ampel.
+
+So werden die Seiten ausgewertet:
+
+- Je Größe wird die Artikelnummer aus dem Shop gelesen, z. B. `STV241412/5628`, bei Einzelartikeln
+  `RM251385`. **Genau diese Nummern müssen in `bestand.js` als `artikelnr` stehen.**
+- **Grün** zählt als im Laden vorhanden, also lagernd. Alles andere zählt als bestellbar, mit dem
+  Lieferzeit-Text aus dem Shop, z. B. „Bald wieder verfügbar“.
+- Der Shop zeigt keine Stückzahlen. Lagernde Räder erscheinen deshalb als „lagernd“ ohne Anzahl.
+- Die Seiten werden nacheinander abgerufen, mit kurzer Pause dazwischen, zu den Abrufzeiten (siehe unten). Seiten mit Blätterfunktion (`rel="next"`) werden weiterverfolgt.
+- Ändert sich das Layout des Shops, muss `desktop/shop-abruf.js` angepasst werden. Der Test im Dialog
+  zeigt dann 0 Artikel.
+
+### Abrufzeiten (für Shop und Schnittstelle)
+
+- Standard ist täglich um **09:30, 12:30 und 15:30 Uhr**. Die Zeiten lassen sich im Dialog ändern.
+- Beim Programmstart ruft das Programm nur ab, wenn seit dem letzten erfolgreichen Abgleich ein Termin
+  verpasst wurde. Das gilt auch nach Standby. Wird es z. B. um 10:00 gestartet und der letzte Stand ist von
+  9:30, passiert nichts. Ist der letzte Stand von gestern, wird sofort abgeglichen.
+- Schlägt ein Abruf fehl, versucht es das Programm höchstens alle 15 Minuten erneut, bis es klappt.
+- Die Fußleiste zeigt den Stand und den nächsten Termin. Von Hand geht es jederzeit mit ⟳ oder Strg+L.
+
+### Im Windows-Programm – direkter Abruf über eine Schnittstelle (JSON)
+
+Das Programm ruft den Bestand selbst ab. Es braucht dafür weder Server noch Sync-Skript.
+
+1. Im Programm **Datei → Lager-Verbindung einrichten …** wählen, oder in der Fußleiste auf **Einrichten** klicken.
+2. Die Adresse der Schnittstelle und, falls nötig, den API-Schlüssel eintragen.
+3. **Verbindung testen** zeigt, wie viele Artikel gelesen wurden und wie viele davon zu Rädern in `bestand.js`
+   passen. Findet der Test nichts, unter **Erweitert** den Pfad zur Artikelliste und die Feldnamen eintragen.
+   Es muss nichts neu gebaut werden.
+4. **Speichern**: Das Programm ruft sofort einmal ab und danach täglich zu den eingetragenen Uhrzeiten.
+   Von Hand geht es über den ⟳-Knopf in der Fußleiste oder mit Strg+L.
+
+Was das Programm dabei macht und wo es Daten ablegt:
+
+- Jeder erfolgreiche Abruf wird als `lager.json` im Datenordner gespeichert. Ohne Netz zeigt das Programm
+  diesen Stand und meldet in der Fußleiste „Lager nicht erreichbar – zeige Stand …“.
+- Adresse und Feldnamen stehen in `Dokumente\PedalwErgonomie\lager-verbindung.json`, ohne Schlüssel.
+- Der Schlüssel wird mit dem Windows-Benutzerkonto verschlüsselt (DPAPI) im Programmprofil gespeichert.
+  Er liegt nie im Datenordner, im Repo oder im Programm selbst.
+- Der Abruf läuft im Programm, nicht in der Seite. Deshalb gibt es keine CORS-Einschränkungen, und die
+  Proxy-Einstellungen von Windows gelten.
+- Die Antwort muss JSON sein. Seitenweise Antworten werden über `next`, `links.next`, `_links.next.href`
+  oder `@odata.nextLink` weitergeblättert.
+
 Das Artefakt auf claude.ai darf aus Sicherheitsgründen **keine fremden Server direkt abfragen**.
 Deshalb gibt es zwei vorbereitete Wege:
 
@@ -76,20 +130,22 @@ sonst die Beispieldaten.
 
 ## Sync-Skript `sync/lager-sync.mjs`
 
+Für Weg A und B, also überall dort, wo nicht das Windows-Programm abruft. Das Skript nutzt dieselbe
+Abruf-Logik wie das Programm (`desktop/lager-abruf.js`).
+
 Läuft mit Node 18 oder neuer, ohne Zusatzpakete:
 
 ```bash
 ERP_URL="https://…/api/artikel" ERP_TOKEN="…" node sync/lager-sync.mjs > lager.json
 ```
 
-Im Skript sind drei Stellen markiert, die an die Warenwirtschaft angepasst werden:
+Liste und Felder werden automatisch erkannt. Wo das nicht greift, helfen diese Variablen:
 
-1. wo in der Antwort die Artikelliste steht,
-2. welche Felder Artikelnummer, Bestand und Lieferzeit heißen,
-3. wie die API blättert, falls sie seitenweise liefert.
-
-Weitere Optionen: `ERP_HEADER` (anderer Header für den Schlüssel, z. B. `X-Api-Key`),
-`NUR_PREFIXE` (nur bestimmte Artikelnummern übernehmen), `AUSGABE` (in Datei schreiben).
+- `LISTEN_PFAD`, `FELD_ARTIKELNR`, `FELD_BESTAND`, `FELD_LIEFERZEIT`: dieselben Angaben wie unter
+  „Erweitert“ im Programm.
+- `ERP_HEADER` / `ERP_PRAEFIX`: ein anderer Header für den Schlüssel, z. B. `X-Api-Key` mit Präfix `-`.
+- `NUR_PREFIXE`: nur bestimmte Artikelnummern übernehmen.
+- `AUSGABE`: in eine Datei schreiben.
 
 ## Was ich brauche, sobald die Freigabe da ist
 
@@ -100,7 +156,8 @@ Weitere Optionen: `ERP_HEADER` (anderer Header für den Schlüssel, z. B. `X-Api
   (verfügbar = Bestand minus reserviert?)
 - Ob es eine Lieferzeit oder ein Liefer­datum gibt
 - Wie oft aktualisiert werden soll (z. B. stündlich während der Öffnungszeiten)
-- Ob die Seite auf claude.ai bleibt (Weg A) oder auf eurem Server liegen soll (Weg B)
+- Ob ihr nur das Windows-Programm nutzt (dann reicht der direkte Abruf) oder die Seite auch im Browser
+  laufen soll (Weg A oder B)
 
 ## Zum Testen
 

@@ -40,6 +40,10 @@ Windows geschützt“: auf **Weitere Informationen** → **Trotzdem ausführen**
 sie unter *Releases* ab. Lokal unter Windows geht es auch: `npm ci` und `npm run build:win` (Ergebnis in `dist/`).
 Zum Ausprobieren ohne Bauen: `npm start`.
 
+**Lagerbestand live:** Mit *Datei → Lager-Verbindung einrichten …* ruft das Programm den Bestand direkt bei
+der Warenwirtschaft oder dem Shop ab: täglich zu festen Uhrzeiten (Standard 9:30, 12:30, 15:30). Die Fußleiste zeigt den Stand. Ohne Netz
+bleibt der zuletzt abgerufene Stand sichtbar. Details stehen in [SCHNITTSTELLE.md](SCHNITTSTELLE.md).
+
 **Automatische Updates** (ab Version 1.1.0):
 - Beim Start sucht das Programm im neuesten GitHub-Release nach einer höheren Versionsnummer.
 - Die **installierte Version** lädt das Update im Hintergrund (Fortschritt in der Taskleiste) und fragt dann

@@ -10,6 +10,72 @@
 @font-face { font-family: "PalanquinLokal"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/palanquin-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "PalanquinLokal"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/palanquin-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "PalanquinLokal"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/palanquin-latin-700-normal.woff2") format("woff2"); }
+
+/* Fußleiste (nur im Windows-Programm): Version und Update-Fortschritt */
+body.mit-fuss { padding-bottom: 44px; }
+.fuss { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--head-bg); color: rgba(255,255,255,.78); font-size: .82rem; border-top: 1px solid rgba(255,255,255,.08); }
+.fuss-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 36px; }
+.fuss-upd { display: flex; align-items: center; gap: 10px; min-width: 0; transition: opacity .6s; }
+.fuss-upd.weg { opacity: 0; }
+.fuss-bar { position: relative; width: 160px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; flex: none; }
+.fuss-bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--green); border-radius: 3px; transition: width .3s; }
+.fuss-bar.unbestimmt i { width: 35%; animation: fuss-lauf 1.2s ease-in-out infinite; }
+@keyframes fuss-lauf { from { left: -35%; } to { left: 100%; } }
+.fuss-pct { color: var(--green); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; }
+.fuss button { font: inherit; font-weight: 600; color: var(--on-green); background: var(--green); border: 0; border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+.fuss button:hover { filter: brightness(1.08); }
+@media (max-width: 560px) { .fuss-bar { width: 80px; } .fuss-ver { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fuss-bar.unbestimmt i { animation: none; width: 100%; opacity: .5; } }
+
+/* Lagerstatus in der Fußleiste */
+.fuss-links { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.fuss-lager { display: flex; align-items: center; gap: 8px; min-width: 0; padding-left: 14px; border-left: 1px solid rgba(255,255,255,.18); }
+.fuss-lager .warn { color: #f0c36a; }
+.fuss-lager .ok { color: var(--green); }
+.fuss .ikon { font: inherit; background: none; color: rgba(255,255,255,.85); border: 1px solid rgba(255,255,255,.25); border-radius: 4px; padding: 1px 8px; cursor: pointer; font-weight: 500; }
+.fuss .ikon:hover { border-color: var(--green); color: #fff; filter: none; }
+.fuss-lager .dreh { display: inline-block; width: 10px; height: 10px; border: 2px solid rgba(255,255,255,.3); border-top-color: var(--green); border-radius: 50%; animation: dreh 0.9s linear infinite; }
+@keyframes dreh { to { transform: rotate(360deg); } }
+@media (max-width: 960px) { .fuss-naechst { display: none; } }
+@media (max-width: 760px) { .fuss-ver { display: none; } .fuss-lager { border-left: 0; padding-left: 0; } }
+
+/* Dialog Lager-Verbindung */
+#lager-dlg { width: min(620px, calc(100vw - 24px)); }
+.lg { position: relative; padding: 26px 28px 20px; display: grid; gap: 14px; }
+.lg h2 { font-size: 1.35rem; padding-right: 44px; }
+.lg-intro, .lg-fuss, .lg-hint { margin: 0; color: var(--muted); font-size: .9rem; }
+.lg-fuss { font-size: .8rem; }
+.lg-f { display: grid; gap: 4px; font-weight: 600; font-size: .92rem; }
+.lg-f input:not(.unit-in input) { font-weight: 400; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); min-width: 0; }
+.lg-f input:focus-visible, .unit-in input:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.lg-kurz { display: flex; align-items: center; gap: 12px; }
+.lg-eng { margin-top: -8px; font-size: .82rem; }
+.lg-key-info { font-size: .85rem; color: var(--muted); margin-top: -8px; }
+.lg-link { background: none; border: 0; padding: 0; color: var(--green-ink); text-decoration: underline; cursor: pointer; }
+.lg-mehr summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
+.lg-mehr[open] summary { margin-bottom: 10px; }
+.lg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-top: 10px; }
+.lg-breit { grid-column: 1 / -1; }
+@media (max-width: 520px) { .lg-grid { grid-template-columns: 1fr; } .lg { padding: 22px 16px 16px; } }
+.lg-art { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+.lg-art legend { font-weight: 600; font-size: .92rem; padding: 0; margin-bottom: 4px; }
+.lg-art label { display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
+.lg-art input { accent-color: var(--green); }
+.lg-art small { color: var(--muted); }
+.lg-shop, .lg-json { display: grid; gap: 14px; }
+.lg textarea { font: inherit; font-weight: 400; font-size: .88rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); resize: vertical; min-height: 5.5em; }
+.lg textarea:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+.lg-ergebnis .liste { max-height: 220px; overflow: auto; margin-top: 6px; }
+.lg-ergebnis .gruen { color: #2f8f1f; } .lg-ergebnis .rot { color: var(--bad); }
+.lg-ergebnis { border-radius: 8px; padding: 10px 12px; font-size: .9rem; background: var(--green-soft); }
+.lg-ergebnis.fehler { background: var(--warn-soft); }
+.lg-ergebnis table { border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.lg-ergebnis td { padding: 1px 14px 1px 0; vertical-align: top; }
+.lg-ergebnis td:first-child, .lg-ergebnis td:nth-child(3), .lg-ergebnis td:nth-child(4) { white-space: nowrap; }
+.lg-knoepfe { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+.lg-rechts { display: flex; gap: 10px; margin-left: auto; }
+.lg .btn { padding: 8px 18px; }
+.lg .btn[disabled] { opacity: .6; cursor: progress; }
 </style>
 <style>
 /* Layout: Kopfband in Pedalwerk-Grau, darunter zweistufiger Ablauf (Körpermaße → Wunschrad & Ergebnisse), Ergebnisse als Kachelraster */
@@ -371,7 +437,64 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   </section>
 </main>
 
+<footer class="fuss" id="fuss" hidden>
+  <div class="wrap fuss-in">
+    <span class="fuss-links"><span class="fuss-ver" id="fuss-ver"></span><span class="fuss-lager" id="fuss-lager"></span></span>
+    <span class="fuss-upd" id="fuss-upd" role="status" aria-live="polite"></span>
+  </div>
+</footer>
+
 <dialog id="detail" aria-labelledby="d-name"></dialog>
+
+<dialog id="lager-dlg" aria-labelledby="lg-titel">
+  <form class="lg" id="lg-form" method="dialog" novalidate>
+    <button type="button" class="close" id="lg-x" aria-label="Schließen">×</button>
+    <h2 id="lg-titel">Lager-Verbindung</h2>
+    <p class="lg-intro">Das Programm gleicht den Lagerbestand täglich zu festen Uhrzeiten ab. Ohne Verbindung zeigt es den zuletzt abgerufenen Stand.</p>
+    <fieldset class="lg-art">
+      <legend>Quelle</legend>
+      <label><input type="radio" name="lg-art" value="shop"> Online-Shop <small>(Kategorieseiten, Ampel grün = lagernd)</small></label>
+      <label><input type="radio" name="lg-art" value="json"> Schnittstelle der Warenwirtschaft <small>(JSON)</small></label>
+    </fieldset>
+    <div class="lg-shop" id="lg-shop">
+      <label class="lg-f"><span>Kategorieseiten im Shop – eine Adresse pro Zeile</span>
+        <textarea id="lg-seiten" rows="4" spellcheck="false" placeholder="https://shop.pedalwerk.de/E-Bikes/E-Cross-E-Gravel.htm?a=catalog&amp;p=1051"></textarea></label>
+      <p class="lg-hint">Die Adresse aus der Browserzeile kopieren, während die Kategorie im Shop offen ist. Grün gilt als im Laden vorhanden, alles andere als bestellbar mit der Lieferzeit aus dem Shop. Stückzahlen zeigt der Shop nicht.</p>
+    </div>
+    <div class="lg-json" id="lg-json">
+    <label class="lg-f"><span>Adresse der Schnittstelle</span>
+      <input id="lg-url" type="url" placeholder="https://…/api/artikel" autocomplete="off" spellcheck="false" required></label>
+    <label class="lg-f"><span>API-Schlüssel</span>
+      <input id="lg-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="falls nötig"></label>
+    <div class="lg-key-info" id="lg-key-info" hidden>Ein Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten. <button type="button" class="lg-link" id="lg-key-del">Schlüssel löschen</button></div>
+    </div>
+    <label class="lg-f"><span>Abruf täglich um</span>
+      <input id="lg-zeiten" type="text" inputmode="numeric" spellcheck="false" placeholder="09:30, 12:30, 15:30"></label>
+    <p class="lg-hint lg-eng">Uhrzeiten mit Komma getrennt. Beim Start ruft das Programm nur ab, wenn seit dem letzten Abgleich ein Termin verpasst wurde. Von Hand jederzeit mit ⟳ in der Fußleiste.</p>
+    <details class="lg-mehr lg-json-nur">
+      <summary>Erweitert – Anmeldung und Feldnamen</summary>
+      <p class="lg-hint">Leere Felder werden automatisch erkannt. Eintragen nur, wenn der Test keine Artikel findet. Verschachtelte Felder mit Punkt, z. B. <code>data.items</code>.</p>
+      <div class="lg-grid">
+        <label class="lg-f"><span>Header für den Schlüssel</span><input id="lg-header" placeholder="Authorization" spellcheck="false"></label>
+        <label class="lg-f"><span>Wort davor</span><input id="lg-praefix" placeholder="Bearer (keins: -)" spellcheck="false"></label>
+        <label class="lg-f"><span>Pfad zur Artikelliste</span><input id="lg-liste" placeholder="automatisch" spellcheck="false"></label>
+        <label class="lg-f"><span>Feld Artikelnummer</span><input id="lg-f-nr" placeholder="automatisch" spellcheck="false"></label>
+        <label class="lg-f"><span>Feld verfügbarer Bestand</span><input id="lg-f-best" placeholder="automatisch" spellcheck="false"></label>
+        <label class="lg-f"><span>Feld Lieferzeit</span><input id="lg-f-lz" placeholder="automatisch" spellcheck="false"></label>
+        <label class="lg-f lg-breit"><span>Nur Artikelnummern, die so beginnen (kommagetrennt)</span><input id="lg-praefixe" placeholder="alle" spellcheck="false"></label>
+      </div>
+    </details>
+    <div class="lg-ergebnis" id="lg-ergebnis" role="status" aria-live="polite" hidden></div>
+    <div class="lg-knoepfe">
+      <button type="button" class="btn btn-ghost lg-entf" id="lg-entf" hidden>Verbindung entfernen</button>
+      <span class="lg-rechts">
+        <button type="button" class="btn btn-ghost" id="lg-test">Verbindung testen</button>
+        <button type="submit" class="btn btn-primary" id="lg-save">Speichern</button>
+      </span>
+    </div>
+    <p class="lg-fuss lg-json-nur">Der Schlüssel wird verschlüsselt in deinem Windows-Benutzerkonto gespeichert, nicht im Datenordner und nicht im Programm.</p>
+  </form>
+</dialog>
 
 <script src="bestand.js"></script>
 <script>
@@ -409,6 +532,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     : Array.isArray(window.BESTAND) ? window.BESTAND : [];
   let BIKES = STAMM;
   const quelle = { art: "beispiel", stand: null, anzahl: 0 };
+  let lagerZustand = { status: "aus" };   // nur im Windows-Programm: Stand des Live-Abrufs
 
   function zahl(v) { const n = Number(v); return isFinite(n) && n >= 0 ? Math.floor(n) : 0; }
   function gueltigesModell(m) {
@@ -429,21 +553,26 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
       groessen: b.groessen.map(g => {
         const a = g.artikelnr != null ? map.get(String(g.artikelnr)) : null;
         // Warenwirtschaft ist maßgeblich: nicht gemeldete Artikel gelten als nicht lagernd
-        return { ...g, lager: map.size ? (a ? zahl(a.lager) : 0) : zahl(g.lager), lieferzeit: a && a.lieferzeit ? String(a.lieferzeit) : undefined };
+        return { ...g, lager: map.size ? (a ? zahl(a.lager) : 0) : zahl(g.lager), lieferzeit: a && a.lieferzeit ? String(a.lieferzeit) : undefined,
+          ohneAnzahl: !!(a && a.ohneAnzahl) };
       })
     }));
-    quelle.art = art; quelle.stand = daten.stand || null; quelle.anzahl = map.size;
+    quelle.art = art; quelle.stand = daten.stand || null; quelle.anzahl = map.size; quelle.name = daten.quelle || null;
     if (state.step === 2) renderResults();
   }
   function quelleText() {
     if (quelle.art === "beispiel") return DESKTOP && DESKTOP.bestandAusOrdner ? "Lagerdaten: aus bestand.js im Datenordner" : "Lagerdaten: Beispieldaten";
-    let t = quelle.art === "datei" ? "Lagerdaten aus lager.json" : "Lagerdaten live" + (quelle.art === "url" ? " (Endpunkt)" : "");
+    let t = quelle.art === "datei" ? (lagerZustand.status !== "aus" ? "Lagerdaten zwischengespeichert" : "Lagerdaten aus lager.json") : (quelle.name === "Online-Shop" ? "Lagerdaten aus dem Online-Shop" : "Lagerdaten live" + (quelle.art === "url" ? " (Endpunkt)" : ""));
     const d = quelle.stand ? new Date(quelle.stand) : null;
     if (d && !isNaN(d)) t += " · Stand " + d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     return t;
   }
   async function verbindeDatenquellen() {
-    if (DESKTOP && DESKTOP.lager) { uebernehmeLagerdaten(DESKTOP.lager, "datei"); return; }
+    if (DESKTOP) {
+      if (DESKTOP.lager) uebernehmeLagerdaten(DESKTOP.lager, "datei");   // zuletzt abgerufener Stand (offline)
+      verbindeLagerAbruf();
+      return;
+    }
     if (LAGER_URL) {
       try {
         const r = await fetch(LAGER_URL, { cache: "no-store" });
@@ -954,7 +1083,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
 
   function stockBadge(f, bike) {
     const lz = f.size.lieferzeit || bike.lieferzeit;
-    return f.size.lager > 0 ? `<span class="badge stock-in stock">${f.size.lager}× lagernd</span>` : `<span class="badge stock-order stock">bestellbar${lz ? " · " + esc(lz) : ""}</span>`;
+    return f.size.lager > 0 ? `<span class="badge stock-in stock">${f.size.ohneAnzahl ? "lagernd" : f.size.lager + "× lagernd"}</span>` : `<span class="badge stock-order stock">bestellbar${lz ? " · " + esc(lz) : ""}</span>`;
   }
 
   function tile(ev, f) {
@@ -1028,7 +1157,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     const rows = ev.fits.map(x => `<tr class="${x === f ? "best" : ""}">
         <td>${esc(x.size.label)}</td><td>${x.size.rh} cm</td><td>${x.size.ot} mm</td><td>${x.size.ueh} mm</td>
         <td>${bike.form === "Tiefeinsteiger" ? "–" : fmt(x.clearance / 10) + " cm"}</td>
-        <td>${x.size.lager > 0 ? x.size.lager + " Stk." : "bestellbar"}</td>
+        <td>${x.size.lager > 0 ? (x.size.ohneAnzahl ? "auf Lager" : x.size.lager + " Stk.") : "bestellbar"}</td>
         <td><span class="badge fit-${x.level.n}">${x.level.txt}</span></td></tr>`).join("");
     const comps = (bike.komponenten || []).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     dlg.innerHTML = `
@@ -1097,6 +1226,179 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   go(m && m[1] === "2" ? 2 : 1);
   verbindeDatenquellen();
   verbindeDesktopApp();
+
+  /* ---------- Fußleiste: Update-Fortschritt (nur Windows-Programm) ---------- */
+  function verbindeFussleiste() {
+    const upd = window.pwUpdate;
+    if (!DESKTOP || !upd || typeof upd.beobachte !== "function") return;
+    const fuss = $("#fuss"), box = $("#fuss-upd");
+    fuss.hidden = false; document.body.classList.add("mit-fuss");
+    $("#fuss-ver").textContent = "PedalwErgonomie " + (DESKTOP.version || "") + (DESKTOP.portabel ? " · portabel" : "");
+    const mb = b => (b / 1048576).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    let ausblenden = null;
+    upd.beobachte(d => {
+      clearTimeout(ausblenden); box.classList.remove("weg");
+      const v = d.version ? " " + esc(d.version) : "";
+      if (d.status === "suche") box.innerHTML = `<span>Suche nach Updates …</span><span class="fuss-bar unbestimmt"><i></i></span>`;
+      else if (d.status === "laedt") {
+        const pct = Math.max(0, Math.min(100, d.prozent || 0));
+        const menge = d.gesamt ? ` · ${mb(d.geladen || 0)} von ${mb(d.gesamt)} MB` : "";
+        box.innerHTML = `<span>Update${v} wird heruntergeladen${menge}</span><span class="fuss-bar"><i style="width:${pct.toFixed(1)}%"></i></span><span class="fuss-pct">${Math.floor(pct)} %</span>`;
+      }
+      else if (d.status === "bereit") {
+        box.innerHTML = `<span>Update${v} ist bereit und wird beim Beenden installiert.</span><button type="button">Jetzt neu starten</button>`;
+        box.querySelector("button").addEventListener("click", () => upd.installieren());
+      }
+      else if (d.status === "verfuegbar") {
+        box.innerHTML = `<span>Version${v} ist verfügbar.</span><button type="button">Herunterladen</button>`;
+        box.querySelector("button").addEventListener("click", () => upd.downloadSeite());
+      }
+      else if (d.status === "fehler") box.innerHTML = `<span>Update konnte nicht geladen werden. Nächster Versuch beim nächsten Start.</span>`;
+      else {
+        box.innerHTML = d.status === "aktuell" ? `<span>Programm ist aktuell</span>` : "";
+        ausblenden = setTimeout(() => box.classList.add("weg"), 4000);
+      }
+    });
+  }
+  verbindeFussleiste();
+
+  /* ---------- Lager live abrufen (nur Windows-Programm) ---------- */
+  function zeitText(iso) {
+    const d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d)) return "";
+    const heute = new Date().toDateString() === d.toDateString();
+    return d.toLocaleString("de-DE", heute ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+  function zeigeLagerFuss() {
+    const box = $("#fuss-lager"), L = window.pwLager;
+    if (!box || !L) return;
+    const z = lagerZustand, stand = zeitText(z.stand);
+    const neu = `<button type="button" class="ikon" data-a="neu" title="Lagerbestand jetzt abrufen (Strg+L)" aria-label="Lagerbestand jetzt abrufen">⟳</button>`;
+    if (z.status === "aus") box.innerHTML = `<span>Lager: nicht verbunden</span><button type="button" class="ikon" data-a="dlg">Einrichten</button>`;
+    else if (z.status === "laedt") box.innerHTML = `<span class="dreh" aria-hidden="true"></span><span>Lager wird abgerufen …</span>`;
+    else if (z.status === "ok") box.innerHTML = `<span><span class="ok">●</span> ${z.quelle === "Online-Shop" ? "Shop-Lager" : "Lager"}: Stand ${esc(stand)} · ${z.anzahl} Artikel` +
+      (z.naechster ? `<span class="fuss-naechst"> · nächster Abgleich ${esc(zeitText(z.naechster))}</span>` : "") + `</span>` + neu;
+    else box.innerHTML = `<span class="warn" title="${esc(z.fehler || "")}">⚠ Lager nicht erreichbar${stand ? " – zeige Stand " + esc(stand) : ""}</span>` + neu +
+      `<button type="button" class="ikon" data-a="dlg">Details</button>`;
+  }
+  function verbindeLagerAbruf() {
+    const L = window.pwLager;
+    if (!L || typeof L.beobachte !== "function") return;
+    $("#fuss-lager").addEventListener("click", e => {
+      const a = e.target.closest("[data-a]");
+      if (!a) return;
+      if (a.dataset.a === "neu") L.aktualisieren(); else oeffneLagerDialog();
+    });
+    L.beobachte(({ zustand, daten }) => {
+      lagerZustand = zustand || { status: "aus" };
+      if (daten) uebernehmeLagerdaten(daten, "live");
+      else if (state.step === 2) renderResults();
+      zeigeLagerFuss();
+    });
+    if (typeof L.beiDialog === "function") L.beiDialog(oeffneLagerDialog);
+    zeigeLagerFuss();
+  }
+
+  const LG_FELDER = { url: "#lg-url", header: "#lg-header", praefix: "#lg-praefix", listenPfad: "#lg-liste",
+    feldArtikelnr: "#lg-f-nr", feldBestand: "#lg-f-best", feldLieferzeit: "#lg-f-lz", nurPraefixe: "#lg-praefixe" };
+  let lgHatSchluessel = false, lgSchluesselLoeschen = false;
+  const lgArt = () => (document.querySelector('input[name="lg-art"]:checked') || {}).value || "shop";
+  function lgZeigeArt() {
+    const shop = lgArt() === "shop";
+    $("#lg-shop").hidden = !shop; $("#lg-json").hidden = shop;
+    document.querySelectorAll(".lg-json-nur").forEach(e => { e.hidden = shop; });
+  }
+  function lgCfg() {
+    const c = { art: lgArt(), seiten: $("#lg-seiten").value.split(/\s+/).map(x => x.trim()).filter(Boolean) };
+    Object.entries(LG_FELDER).forEach(([k, sel]) => { c[k] = $(sel).value.trim(); });
+    c.zeiten = $("#lg-zeiten").value.split(/[\s,;]+/).filter(Boolean);
+    return c;
+  }
+  // null = gespeicherten behalten, "" = löschen, Text = neu
+  const lgSchluessel = () => { const v = $("#lg-key").value.trim(); return v ? v : (lgSchluesselLoeschen ? "" : (lgHatSchluessel ? null : "")); };
+  function lgMeldung(html, fehler) { const e = $("#lg-ergebnis"); e.hidden = false; e.classList.toggle("fehler", !!fehler); e.innerHTML = html; }
+  function lgSchluesselInfo() {
+    $("#lg-key-info").hidden = !lgHatSchluessel || lgSchluesselLoeschen;
+    $("#lg-key").placeholder = lgHatSchluessel && !lgSchluesselLoeschen ? "gespeichert" : "falls nötig";
+  }
+  async function oeffneLagerDialog() {
+    const L = window.pwLager, dlg = $("#lager-dlg");
+    if (!L || dlg.open) return;
+    const { cfg, hatSchluessel, verschluesselung } = await L.einstellungen();
+    const c = cfg || {};
+    Object.entries(LG_FELDER).forEach(([k, sel]) => { $(sel).value = c[k] || ""; });
+    $("#lg-zeiten").value = (c.zeiten || ["09:30", "12:30", "15:30"]).join(", ");
+    const art = c.art || (c.url ? "json" : "shop");
+    document.querySelectorAll('input[name="lg-art"]').forEach(r => { r.checked = r.value === art; });
+    $("#lg-seiten").value = (c.seiten || []).join("\n");
+    lgZeigeArt();
+    $("#lg-key").value = ""; lgHatSchluessel = hatSchluessel; lgSchluesselLoeschen = false; lgSchluesselInfo();
+    $("#lg-entf").hidden = !cfg;
+    $(".lg-mehr").open = !!(c.header || c.praefix || c.listenPfad || c.feldArtikelnr || c.feldBestand || c.feldLieferzeit || c.nurPraefixe);
+    $("#lg-ergebnis").hidden = true;
+    if (lagerZustand.status === "fehler" && lagerZustand.fehler) lgMeldung("Letzter Abruf fehlgeschlagen: " + esc(lagerZustand.fehler), true);
+    if (!verschluesselung) lgMeldung("Hinweis: Auf diesem Rechner ist keine Verschlüsselung verfügbar, ein Schlüssel kann nicht gespeichert werden.", true);
+    dlg.showModal();
+    ((art === "shop" ? (c.seiten || []).length : c.url) ? $("#lg-test") : (art === "shop" ? $("#lg-seiten") : $("#lg-url"))).focus();
+  }
+  function lgBeschaeftigt(an) { ["#lg-test", "#lg-save", "#lg-entf"].forEach(sel => { $(sel).disabled = an; }); }
+  function lgPruefeUrl() {
+    const zeiten = $("#lg-zeiten").value.split(/[\s,;]+/).filter(Boolean);
+    const falscheZeit = zeiten.find(z => { const m = /^(\d{1,2})[:.](\d{2})$/.exec(z); return !m || +m[1] > 23 || +m[2] > 59; });
+    if (falscheZeit) { lgMeldung("Keine gültige Uhrzeit: " + esc(falscheZeit) + " – bitte so schreiben: 09:30, 12:30, 15:30", true); $("#lg-zeiten").focus(); return false; }
+    if (lgArt() === "shop") {
+      const seiten = lgCfg().seiten, falsch = seiten.find(x => !/^https?:\/\/\S+$/i.test(x));
+      if (!seiten.length || falsch) { lgMeldung(falsch ? "Keine vollständige Adresse: " + esc(falsch) : "Bitte mindestens eine Kategorieseite des Shops eintragen.", true); $("#lg-seiten").focus(); return false; }
+      return true;
+    }
+    const u = $("#lg-url").value.trim();
+    if (!/^https?:\/\/\S+$/i.test(u)) { lgMeldung("Bitte eine vollständige Adresse eintragen, z. B. https://…/api/artikel", true); $("#lg-url").focus(); return false; }
+    return true;
+  }
+  function richteLagerDialogEin() {
+    const L = window.pwLager, dlg = $("#lager-dlg");
+    if (!L || !dlg) return;
+    $("#lg-x").addEventListener("click", () => dlg.close());
+    document.querySelectorAll('input[name="lg-art"]').forEach(r => r.addEventListener("change", () => { lgZeigeArt(); $("#lg-ergebnis").hidden = true; }));
+    $("#lg-key-del").addEventListener("click", () => { lgSchluesselLoeschen = true; lgSchluesselInfo(); $("#lg-key").focus(); });
+    $("#lg-test").addEventListener("click", async () => {
+      if (!lgPruefeUrl()) return;
+      lgBeschaeftigt(true); lgMeldung("Verbindung wird getestet …");
+      const r = await L.testen(lgCfg(), lgSchluessel());
+      lgBeschaeftigt(false);
+      if (!r.ok) return lgMeldung("✗ " + esc(r.fehler), true);
+      const nummern = new Set(STAMM.flatMap(b => b.groessen.map(g => g.artikelnr).filter(x => x != null).map(String)));
+      const passend = r.artikel.filter(a => nummern.has(a.artikelnr));
+      if (lgArt() === "shop") {
+        const gruen = r.artikel.filter(a => a.lager > 0).length;
+        return lgMeldung(`✓ ${r.artikel.length} Artikel/Größen auf ${r.seiten} Seite${r.seiten === 1 ? "" : "n"} gelesen, davon ${gruen} grün (lagernd).` +
+          (r.hinweis ? `<br>${esc(r.hinweis)}` : "") +
+          (passend.length ? ` ${passend.length} gehören zu Rädern im Sortiment.`
+            : `<br><strong>Noch keine Artikelnummer passt zu den Rädern im Sortiment.</strong> In bestand.js müssen die Shop-Nummern stehen (Spalte links), sonst gelten alle Räder als bestellbar.`) +
+          `<div class="liste"><table>${r.artikel.map(a => `<tr><td>${esc(a.artikelnr)}</td><td>${esc(a.name || "")}</td><td>${esc(a.groesse || "")}</td>` +
+            `<td class="${a.lager > 0 ? "gruen" : "rot"}">${a.lager > 0 ? "● lagernd" : "● " + esc(a.lieferzeit || "bestellbar")}</td></tr>`).join("")}</table></div>`, !passend.length);
+      }
+      const zeigen = (passend.length ? passend : r.artikel).slice(0, 5);
+      lgMeldung(`✓ ${r.artikel.length} Artikel gelesen${r.seiten > 1 ? " (" + r.seiten + " Seiten)" : ""}. ` +
+        (passend.length ? `${passend.length} davon gehören zu Rädern im Sortiment (${nummern.size} Rahmengrößen hinterlegt).`
+          : `<br><strong>Keine Artikelnummer passt zu den Rädern im Sortiment.</strong> Stimmen die Nummern in bestand.js, oder ist unter „Erweitert“ das falsche Feld gewählt?`) +
+        `<table>${zeigen.map(a => `<tr><td>${esc(a.artikelnr)}</td><td>${a.lager} Stück</td><td>${esc(a.lieferzeit || "")}</td></tr>`).join("")}</table>`, !passend.length);
+    });
+    $("#lg-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!lgPruefeUrl()) return;
+      lgBeschaeftigt(true);
+      const r = await L.speichern(lgCfg(), lgSchluessel());
+      lgBeschaeftigt(false);
+      if (!r.ok) return lgMeldung("✗ " + esc(r.fehler), true);
+      dlg.close();
+    });
+    $("#lg-entf").addEventListener("click", async () => {
+      if (!confirm("Lager-Verbindung und gespeicherten Schlüssel entfernen? Der zuletzt abgerufene Stand bleibt in lager.json erhalten.")) return;
+      await L.entfernen(); dlg.close();
+    });
+  }
+  richteLagerDialogEin();
 
   /* ======================= Desktop-App ======================= */
   // In der installierten App (Installation über das Artifact-Menü der Claude-Desktop-App): eigenes Symbol
