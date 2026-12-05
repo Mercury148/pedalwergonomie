@@ -468,7 +468,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
         <li>Durchschnittswerte bezogen auf die Körpergröße: Schrittlänge 47 %, Armlänge (Schultereck–Fingerspitze) 39 %, Oberkörper inkl. Kopf (Größe − Schrittlänge) 53 %.</li>
         <li>Ideale Rahmenhöhe = Schrittlänge × Faktor je Radtyp (Trekking/Urban 0,66 · Gravel 0,65 · MTB 0,52).</li>
         <li>Ideale Oberrohrlänge = Körpergröße × Faktor je Radtyp (Trekking 0,334 · Urban 0,326 · Gravel 0,318 · MTB 0,35) × Reichweiten-Index aus Oberkörper und Arm.</li>
-        <li>Gibt der Hersteller Reach und Stack an, zählen diese statt des Oberrohrs (bei abfallenden Oberrohren aussagekräftiger): idealer Reach = Körpergröße × Faktor (Trekking 0,218 · Urban 0,208 · Gravel 0,218 · MTB 0,263) × Reichweiten-Index, idealer Stack = Körpergröße × Faktor (0,345 · 0,36 · 0,33 · 0,355), bei langen Beinen etwas höher. Ein kürzeres Sitzrohr zählt dann kaum, weil die Sattelstütze das ausgleicht.</li>
+        <li>Gibt der Hersteller Reach und Stack an, zählen diese statt des Oberrohrs (bei abfallenden Oberrohren aussagekräftiger): idealer Reach = Körpergröße × Faktor (Trekking 0,227 · Urban 0,22 · Gravel 0,218 · MTB 0,263) × Reichweiten-Index, idealer Stack = Körpergröße × Faktor (0,356 · 0,37 · 0,33 · 0,355), bei langen Beinen etwas höher. Ein kürzeres Sitzrohr zählt dann kaum, weil die Sattelstütze das ausgleicht – bei Trekking und Urban aber nur, solange die Sattelstütze höchstens 24 cm über dem Sitzrohr herausragt (Sattelhöhe ≈ 0,885 × Schrittlänge); sonst gilt der Rahmen als zu klein.</li>
         <li>Überstand = Schrittlänge + 1,5 cm Schuhsohle − Überstandshöhe des Rahmens. Mindestens 2 cm (Trekking, Urban), 2,5 cm (Gravel, MTB). Bei Tiefeinsteigern unkritisch.</li>
         <li>Passung: 100 Punkte minus Abzüge für Abweichung bei Rahmenhöhe und Oberrohr sowie fehlenden Überstand. Ab 75 „passt sehr gut“, ab 55 „passt gut“, ab 35 „passt bedingt“ (mit Vorbau oder Sattelstütze anpassbar).</li>
       </ul>
@@ -556,8 +556,9 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   const TYP = {
     // rh/ot: Faktoren für Rahmenhöhe (× Schrittlänge) und Oberrohr (× Körpergröße)
     // reach/stack: Faktoren × Körpergröße – genutzt, sobald der Hersteller Reach und Stack angibt
-    Trekking: { rh: 0.66,  ot: 0.334, reach: 0.218, stack: 0.345, clear: 20, tolH: 2.5 },
-    Urban:    { rh: 0.66,  ot: 0.326, reach: 0.208, stack: 0.360, clear: 20, tolH: 2.5 },
+    // Trekking/Urban: Reach/Stack an den Stevens-Größentabellen kalibriert; maxAuszug = Sattelstütze über dem Sitzrohr in cm
+    Trekking: { rh: 0.66,  ot: 0.334, reach: 0.227, stack: 0.356, clear: 20, tolH: 2.5, maxAuszug: 24 },
+    Urban:    { rh: 0.66,  ot: 0.326, reach: 0.220, stack: 0.370, clear: 20, tolH: 2.5, maxAuszug: 24 },
     Gravel:   { rh: 0.65,  ot: 0.318, reach: 0.218, stack: 0.330, clear: 25, tolH: 2.0 },
     MTB:      { rh: 0.52,  ot: 0.35,  reach: 0.263, stack: 0.355, clear: 25, tolH: 2.5 }
   };
@@ -608,7 +609,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     "methode.liste": `<li>Averages relative to height: inseam 47 %, arm length (shoulder tip to fingertip) 39 %, upper body incl. head (height − inseam) 53 %.</li>
         <li>Ideal frame size = inseam × factor per bike type (Trekking/Urban 0.66 · Gravel 0.65 · MTB 0.52).</li>
         <li>Ideal top tube length = height × factor per bike type (Trekking 0.334 · Urban 0.326 · Gravel 0.318 · MTB 0.35) × reach index from upper body and arm.</li>
-        <li>If the manufacturer lists reach and stack, these count instead of the top tube (more meaningful with sloping top tubes): ideal reach = height × factor (Trekking 0.218 · Urban 0.208 · Gravel 0.218 · MTB 0.263) × reach index, ideal stack = height × factor (0.345 · 0.36 · 0.33 · 0.355), slightly higher with long legs. A shorter seat tube then barely counts because the seatpost compensates.</li>
+        <li>If the manufacturer lists reach and stack, these count instead of the top tube (more meaningful with sloping top tubes): ideal reach = height × factor (Trekking 0.227 · Urban 0.22 · Gravel 0.218 · MTB 0.263) × reach index, ideal stack = height × factor (0.356 · 0.37 · 0.33 · 0.355), slightly higher with long legs. A shorter seat tube then barely counts because the seatpost compensates – for Trekking and Urban only as long as the seatpost extends at most 24 cm above the seat tube (saddle height ≈ 0.885 × inseam); otherwise the frame counts as too small.</li>
         <li>Standover clearance = inseam + 1.5 cm shoe sole − standover height of the frame. At least 2 cm (Trekking, Urban), 2.5 cm (Gravel, MTB). Not critical for step-through frames.</li>
         <li>Fit: 100 points minus deductions for deviation in frame size and top tube and for missing standover clearance. From 75 “very good fit”, from 55 “good fit”, from 35 “limited fit” (adjustable with stem or seatpost).</li>`,
     "schliessen": "Close", "lg.titel": "Stock connection",
@@ -955,16 +956,23 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     const t = targetsFor(bike.typ);
     const tief = bike.form === "Tiefeinsteiger";
     // Mit Reach und Stack vom Hersteller: diese bestimmen die Sitzposition, nicht das (oft abfallende) Oberrohr.
-    // Das Sitzrohr zählt dann weniger und ein kürzeres Sitzrohr kaum (Sattelstütze bzw. Dropper gleicht aus).
+    // Das Sitzrohr zählt dann weniger und ein kürzeres Sitzrohr kaum (Sattelstütze bzw. Dropper gleicht aus) –
+    // außer bei Typen mit maxAuszug (Trekking/Urban), dort begrenzt die Sattelstützenlänge nach unten.
     const rs = +size.reach > 0 && +size.stack > 0;
     const devH = (size.rh - t.rh) / c.tolH;
     const devT = rs ? (size.reach - t.reach) / 15 : (size.ot - t.ot) / 20;
-    const devS = rs ? (size.stack - t.stack) / 25 : 0;
+    // Bei Trekking/Urban ist ein etwas höherer Lenker bequem: erst ab 4 cm über dem Ziel zählt der Stack
+    const dStack = rs ? size.stack - t.stack : 0;
+    const devS = rs ? (c.maxAuszug && dStack > 0 ? Math.max(0, dStack - 40) : dStack) / 25 : 0;
     const clearance = state.leg * 10 + SHOE_MM - size.ueh; // mm
     let soPen = 0;
     if (!tief && clearance < c.clear) soPen = Math.min(50, 18 + (c.clear - clearance) * 1.2);
     const hPen = rs ? (devH < 0 ? 4 : 9) * Math.abs(devH) : (tief ? 10 : 17) * Math.abs(devH);
-    const score = Math.max(0, Math.round(100 - hPen - 17 * Math.abs(devT) - 8 * Math.abs(devS) - soPen));
+    // Trekking/Urban haben keine Dropper-Stütze: Ist das Sitzrohr zu kurz, muss die Stütze zu weit heraus
+    // (Sattelhöhe ≈ 0,885 × Schrittlänge). Mehr als maxAuszug cm über dem Sitzrohr → Rahmen zu klein.
+    const auszug = 0.885 * state.leg - size.rh;
+    const aPen = c.maxAuszug && auszug > c.maxAuszug ? (auszug - c.maxAuszug) * 12 : 0;
+    const score = Math.max(0, Math.round(100 - hPen - aPen - 17 * Math.abs(devT) - 8 * Math.abs(devS) - soPen));
     // Hinweise ohne Maßzahlen: nur was der Verkauf wissen bzw. anpassen muss
     const notes = [];
     const dH = size.rh - t.rh, dT = rs ? size.reach - t.reach : size.ot - t.ot, dS = rs ? size.stack - t.stack : 0;
