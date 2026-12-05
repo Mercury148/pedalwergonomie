@@ -39,6 +39,17 @@ body.mit-fuss { padding-bottom: 44px; }
 @media (max-width: 960px) { .fuss-naechst { display: none; } }
 @media (max-width: 760px) { .fuss-ver { display: none; } .fuss-lager { border-left: 0; padding-left: 0; } }
 
+/* Dialog fehlende Geometrie */
+#geo-dlg { width: min(760px, calc(100vw - 24px)); }
+.geo-liste { max-height: min(56vh, 520px); overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.geo-liste table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.geo-liste th { position: sticky; top: 0; background: var(--surface); text-align: left; font-weight: 600; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+.geo-liste td { padding: 6px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+.geo-liste td.z { text-align: right; white-space: nowrap; } .geo-liste th.z { text-align: right; }
+.geo-liste tr.marke td { background: var(--green-soft); font-weight: 600; }
+.geo-liste .klein { color: var(--muted); font-size: .8rem; }
+.geo-liste .gruen { color: #2f8f1f; font-weight: 600; }
+
 /* Dialog Lager-Verbindung */
 #lager-dlg { width: min(620px, calc(100vw - 24px)); }
 .lg { position: relative; padding: 26px 28px 20px; display: grid; gap: 14px; }
@@ -479,6 +490,10 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
 
 <dialog id="detail" aria-labelledby="d-name"></dialog>
 
+<dialog id="geo-dlg" aria-labelledby="geo-titel">
+  <div class="lg geo" id="geo-inhalt"></div>
+</dialog>
+
 <dialog id="lager-dlg" aria-labelledby="lg-titel">
   <form class="lg" id="lg-form" method="dialog" novalidate>
     <button type="button" class="close" id="lg-x" aria-label="Schließen" data-i-aria="schliessen">×</button>
@@ -530,6 +545,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
 </dialog>
 
 <script src="bestand.js"></script>
+<script src="geometrie-hersteller.js"></script>
 <script>
 (function () {
   "use strict";
@@ -567,6 +583,8 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     : Array.isArray(window.BESTAND) ? window.BESTAND : [];
   // Geometrie-Bibliothek für Shop-Räder: Einträge aus dem Datenordner zuerst, dann die mitgelieferten
   const GEO_BIB = [...(DESKTOP && Array.isArray(DESKTOP.geometrie) ? DESKTOP.geometrie : []), ...(Array.isArray(window.GEOMETRIE) ? window.GEOMETRIE : [])];
+  // automatisch von den Hersteller-Seiten geholt (geometrie-hersteller.js, tools/geometrie-holen.mjs)
+  const GEO_HERSTELLER = Array.isArray(window.GEOMETRIE_HERSTELLER) ? window.GEOMETRIE_HERSTELLER : [];
   /* ======================= Sprache (Deutsch / Englisch) =======================
    * Deutsch steht im HTML, Englisch hier. Elemente mit data-i="schlüssel" bekommen den Text aus EN,
    * data-i-aria / data-i-ph übersetzen aria-label bzw. placeholder. Im Windows-Programm: Menü Ansicht → Sprache.
@@ -729,11 +747,42 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     return { rh, ot: Math.round(f[0] + f[1] * rh), ueh: Math.round(ueh) };
   }
   // Modell aus bestand.js mit Geometrie: Grundnummer oder alle Wörter aus `erkennung` im Shop-Namen
+  // Namen in ganze Wörter zerlegen („Delite5“ passt so nicht in „Superdelite5“)
+  const woerter = s => String(s || "").toLowerCase().replace(/["“”„()\/,|]/g, " ").split(/\s+/).filter(Boolean);
+  // Modelljahr aus der Artikelnummer: STV23… → 2023, RM25… → 2025
+  const modelljahr = nr => { const m = /^[A-Z]+(\d{2})/i.exec(String(nr || "")); return m ? 2000 + +m[1] : null; };
   function geometrieModell(name, basis) {
-    const n = name.toLowerCase();
-    return [...GEO_BIB, ...STAMM].find(m => (m.basis && String(m.basis) === basis) ||
-      (m.groessen || []).some(g => g.artikelnr != null && String(g.artikelnr).split("/")[0] === basis) ||
-      (Array.isArray(m.erkennung) ? m.erkennung : m.erkennung ? [m.erkennung] : []).some(e => String(e).toLowerCase().split(/\s+/).every(w => n.includes(w)))) || null;
+    const eigene = [...GEO_BIB, ...STAMM];
+    const direkt = eigene.find(m => (m.basis && String(m.basis) === basis) ||
+      (m.groessen || []).some(g => g.artikelnr != null && String(g.artikelnr).split("/")[0] === basis));
+    if (direkt) return direkt;
+    const w = new Set(woerter(name)), jahr = modelljahr(basis);
+    // Treffer = alle Wörter einer Erkennung stehen im Shop-Namen; Hersteller (falls angegeben) muss im Namen vorkommen
+    const treffer = m => {
+      if (m.marke && !w.has(woerter(m.marke)[0])) return 0;
+      return Math.max(0, ...(Array.isArray(m.erkennung) ? m.erkennung : m.erkennung ? [m.erkennung] : [])
+        .map(e => woerter(e)).map(t => t.length && t.every(x => w.has(x)) ? t.length : 0));
+    };
+    // eigene Einträge (bestand.js) haben Vorrang vor der automatisch geholten Hersteller-Bibliothek
+    for (const quelle of [eigene, GEO_HERSTELLER]) {
+      let bester = null, bP = 0, bJ = Infinity;
+      quelle.forEach(m => {
+        const p = treffer(m); if (!p) return;
+        const dj = jahr && m.jahr ? Math.abs(+m.jahr - jahr) + (+m.jahr < jahr ? 0.5 : 0) : 0;   // gleiches Jahr, sonst lieber das nächste neuere
+        if (p > bP || (p === bP && dj < bJ)) { bester = m; bP = p; bJ = dj; }
+      });
+      if (bester) return bester;
+    }
+    return null;
+  }
+  // passende Größe im Modell; mehrere gleich benannte Größen (R&M „51 (Reach 40/44)“) über die Reach-Angabe im Namen
+  function modellGroesse(modell, groesse, name) {
+    const alle = (modell.groessen || []).filter(g => gleicheGroesse(g.label, groesse || "") || (g.alias && gleicheGroesse(g.alias, groesse || "")));
+    if (alle.length < 2) return alle[0];
+    const r = /reach\W*(\d{2,3})\s*(mm|cm)?/i.exec(name || "");
+    if (!r) return alle[0];
+    const soll = r[2] && r[2].toLowerCase() === "mm" ? +r[1] : +r[1] * 10;
+    return alle.slice().sort((a, b) => Math.abs(+a.reach - soll) - Math.abs(+b.reach - soll))[0];
   }
   function baueShopSortiment(artikel) {
     const gruppen = new Map();
@@ -749,10 +798,11 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
       const typ = (modell && modell.typ) || rateTyp(a0.name, a0.kategorie);
       const form = (modell && modell.form) || rateForm(a0.name);
       const groessen = liste.map(a => {
-        const gm = modell && (modell.groessen || []).find(g => gleicheGroesse(g.label, a.groesse || ""));
+        const gm = modell && modellGroesse(modell, a.groesse, a.name);
         const rh = gm ? +gm.rh : groesseCm(a.groesse, typ);
         if (!rh) return null;                           // ohne Größe (z. B. Konfigurator-Artikel) nicht berechenbar
-        const geo = gm ? { rh: +gm.rh, ot: +gm.ot, ueh: +gm.ueh, ...(+gm.reach > 0 && +gm.stack > 0 ? { reach: +gm.reach, stack: +gm.stack } : {}) } : schaetzeGeometrie(typ, form, rh);
+        const geo = gm ? { rh: +gm.rh, ot: +gm.ot, ueh: +gm.ueh > 0 ? +gm.ueh : schaetzeGeometrie(typ, form, +gm.rh).ueh,   // Tiefeinsteiger ohne Überstandsangabe
+          ...(+gm.reach > 0 && +gm.stack > 0 ? { reach: +gm.reach, stack: +gm.stack } : {}) } : schaetzeGeometrie(typ, form, rh);
         return { label: kurzLabel(a.groesse) || String(rh), artikelnr: String(a.artikelnr), ...geo,
           lager: zahl(a.lager), ohneAnzahl: !!a.ohneAnzahl, lieferzeit: a.lieferzeit ? String(a.lieferzeit) : undefined, geschaetzt: !gm };
       }).filter(Boolean).sort((x, y) => x.rh - y.rh);
@@ -767,6 +817,71 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
       });
     });
     return raeder;
+  }
+
+  /* ======================= Liste: Räder ohne Herstellergeometrie =======================
+   * Menü Datei → „Fehlende Geometrie anzeigen“. Gruppiert die Shop-Räder, deren Rahmengrößen nur geschätzt sind,
+   * nach Modell (ohne Farbe/Ausstattung), lagernde zuerst – so sieht man, wo eine Geometrietabelle am meisten bringt.
+   */
+  function modellName(name) {
+    const t = String(name || "").split(/\s+/), aus = [];
+    for (const w of t) {
+      if (/^[(/]/.test(w) || /^\d{2,3}["“”]?$/.test(w) || /^\d+([.,]\d+)?(cm|wh|mm)$/i.test(w)) break;   // Größe, Akku, Zusätze
+      aus.push(w);
+    }
+    while (aus.length > 2 && /^[a-zäöüß-]+$/.test(aus[aus.length - 1])) aus.pop();   // Farbe steht klein am Ende („india ink“)
+    return aus.join(" ");
+  }
+  function fehlendeGeometrie() {
+    const gruppen = new Map();
+    BIKES.filter(b => b.ausShop).forEach(b => {
+      const ohne = b.groessen.filter(g => g.geschaetzt);
+      if (!ohne.length) return;
+      const k = modellName(b.name);
+      if (!gruppen.has(k)) gruppen.set(k, { modell: k, marke: b.marke || k.split(" ")[0], artikel: [], groessen: new Set(), lagernd: 0, varianten: 0 });
+      const x = gruppen.get(k);
+      x.varianten++;
+      ohne.forEach(g => { x.artikel.push(g.artikelnr); x.groessen.add(g.label); if (g.lager > 0) x.lagernd += g.ohneAnzahl ? 1 : g.lager; });
+    });
+    return [...gruppen.values()].sort((a, b) => a.marke.localeCompare(b.marke) || b.lagernd - a.lagernd || a.modell.localeCompare(b.modell));
+  }
+  function zeigeGeoListe() {
+    const dlg = $("#geo-dlg"), box = $("#geo-inhalt");
+    const shop = BIKES.filter(b => b.ausShop), liste = fehlendeGeometrie();
+    const groessenGesamt = shop.reduce((s, b) => s + b.groessen.length, 0), ohneGesamt = liste.reduce((s, x) => s + x.artikel.length, 0);
+    const sortG = s => [...s].sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0) || String(a).localeCompare(String(b)));
+    let html = `<button type="button" class="close" aria-label="${T("Schließen", "Close")}" data-geo-zu>×</button>
+      <h2 id="geo-titel">${T("Fehlende Geometrie", "Missing geometry")}</h2>`;
+    if (!shop.length) {
+      html += `<p class="lg-intro">${T("Es sind keine Shop-Daten geladen. Die Liste zeigt die Räder aus dem Online-Shop, für die keine Geometrietabelle des Herstellers gefunden wurde – dafür zuerst unter Datei → Lager-Verbindung den Shop einrichten.",
+        "No shop data loaded. This list shows the bikes from the online shop without a manufacturer geometry table – set up the shop first under File → Stock connection.")}</p>`;
+    } else if (!liste.length) {
+      html += `<p class="lg-intro">${T(`Alle ${groessenGesamt} Rahmengrößen der Shop-Räder werden mit Herstellergeometrie berechnet.`, `All ${groessenGesamt} frame sizes of the shop bikes are calculated with manufacturer geometry.`)}</p>`;
+    } else {
+      html += `<p class="lg-intro">${T(`${ohneGesamt} von ${groessenGesamt} Rahmengrößen werden aus der Größenangabe geschätzt, weil keine Geometrietabelle des Herstellers zugeordnet werden konnte. Lagernde Modelle stehen je Marke oben. Eine Tabelle lässt sich in bestand.js unter <code>window.GEOMETRIE</code> nachtragen (Beispiel steht dort).`,
+        `${ohneGesamt} of ${groessenGesamt} frame sizes are estimated from the size label because no manufacturer geometry table could be matched. Models in stock come first for each brand. A table can be added in bestand.js under <code>window.GEOMETRIE</code> (example included there).`)}</p>
+      <div class="geo-liste"><table><thead><tr><th>${T("Modell", "Model")}</th><th>${T("Größen", "Sizes")}</th><th class="z">${T("Artikel", "Items")}</th><th class="z">${T("lagernd", "in stock")}</th></tr></thead><tbody>`;
+      let marke = null;
+      liste.forEach(x => {
+        if (x.marke !== marke) { marke = x.marke; html += `<tr class="marke"><td colspan="4">${esc(marke)}</td></tr>`; }
+        html += `<tr><td>${esc(x.modell)}${x.varianten > 1 ? ` <span class="klein">· ${x.varianten} ${T("Varianten", "variants")}</span>` : ""}<br><span class="klein">${esc([...new Set(x.artikel.map(n => n.split("/")[0]))].join(", "))}</span></td>
+          <td>${esc(sortG(x.groessen).join(", "))}</td><td class="z">${x.artikel.length}</td><td class="z ${x.lagernd ? "gruen" : ""}">${x.lagernd || "–"}</td></tr>`;
+      });
+      html += `</tbody></table></div>
+      <div class="lg-knoepfe"><span></span><span class="lg-rechts">
+        <button type="button" class="btn btn-ghost" data-geo-kopie>${T("Liste kopieren", "Copy list")}</button>
+        <button type="button" class="btn btn-primary" data-geo-zu>${T("Schließen", "Close")}</button></span></div>`;
+    }
+    box.innerHTML = html;
+    box.querySelectorAll("[data-geo-zu]").forEach(b => b.addEventListener("click", () => dlg.close()));
+    const k = box.querySelector("[data-geo-kopie]");
+    if (k) k.addEventListener("click", () => {
+      const text = [[T("Marke", "Brand"), T("Modell", "Model"), T("Größen", "Sizes"), T("Artikel", "Items"), T("lagernd", "in stock"), T("Artikelnummern", "Item numbers")].join("\t"),
+        ...liste.map(x => [x.marke, x.modell, sortG(x.groessen).join(", "), x.artikel.length, x.lagernd, [...new Set(x.artikel.map(n => n.split("/")[0]))].join(", ")].join("\t"))].join("\n");
+      const fertig = () => { k.textContent = T("✓ Kopiert", "✓ Copied"); setTimeout(() => { k.textContent = T("Liste kopieren", "Copy list"); }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(fertig, () => {}); 
+    });
+    if (!dlg.open) dlg.showModal();
   }
 
   function quelleText() {
@@ -1611,6 +1726,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
       zeigeLagerFuss();
     });
     if (typeof L.beiDialog === "function") L.beiDialog(oeffneLagerDialog);
+    if (typeof L.beiGeoListe === "function") L.beiGeoListe(zeigeGeoListe);
     zeigeLagerFuss();
   }
 
@@ -1691,8 +1807,8 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
           (r.hinweis ? `<br>${esc(r.hinweis)}` : "") +
           (() => {
             const r2 = baueShopSortiment(r.artikel), ez = r2.filter(x => x.einzelstueck).length, geo = r2.filter(x => !x.geschaetzt).length;
-            return T(`<br>Daraus werden <strong>${r2.length} Räder</strong> im Programm, davon ${ez} Einzelstücke. Geometrie aus bestand.js: ${geo}, geschätzt aus der Rahmengröße: ${r2.length - geo}.`,
-                     `<br>This gives <strong>${r2.length} bikes</strong> in the program, ${ez} of them unique. Geometry from bestand.js: ${geo}, estimated from frame size: ${r2.length - geo}.`);
+            return T(`<br>Daraus werden <strong>${r2.length} Räder</strong> im Programm, davon ${ez} Einzelstücke. Mit Herstellergeometrie: ${geo}, geschätzt aus der Rahmengröße: ${r2.length - geo}.`,
+                     `<br>This gives <strong>${r2.length} bikes</strong> in the program, ${ez} of them unique. With manufacturer geometry: ${geo}, estimated from frame size: ${r2.length - geo}.`);
           })() +
           `<div class="liste"><table>${r.artikel.map(a => `<tr><td>${esc(a.artikelnr)}</td><td>${esc(a.name || "")}</td><td>${esc(a.groesse || "")}</td>` +
             `<td class="${a.lager > 0 ? "gruen" : "rot"}">${a.lager > 0 ? "● " + T("lagernd", "in stock") : "● " + esc(a.lieferzeit ? lzText(a.lieferzeit) : T("bestellbar", "orderable"))}</td></tr>`).join("")}</table></div>`, false);

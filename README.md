@@ -7,7 +7,9 @@ Portfolio mit berechneter Rahmengröße vorgeschlagen.
 | Datei | Inhalt |
 |---|---|
 | `index.html` | die Seite (läuft als Artifact auf claude.ai oder auf jedem Webserver) |
-| `bestand.js` | Stammdaten der Räder: Geometrie je Größe, Komponenten, Artikelnummern (Beispieldaten) |
+| `bestand.js` | Stammdaten der Räder: Geometrie je Größe, Komponenten, Artikelnummern (Beispieldaten), eigene Geometrietabellen |
+| `geometrie-hersteller.js` | Geometrietabellen von Stevens und Riese & Müller, automatisch erzeugt |
+| `tools/geometrie-holen.mjs` | holt die Geometrietabellen von den Hersteller-Seiten und schreibt `geometrie-hersteller.js` |
 | `SCHNITTSTELLE.md` | Anbindung an die Warenwirtschaft: Datenformat und Wege |
 | `sync/lager-sync.mjs` | Skript, das Lagerbestände aus der Warenwirtschaft holt und umwandelt |
 | `sync/beispiel-lager.json` | Beispiel für das Lagerdaten-Format |
@@ -52,6 +54,16 @@ und dort wie unten beschrieben die neue Version gebaut.
 *Actions → Windows-Programm bauen → Run workflow* starten. GitHub baut Installer und portable Version und legt
 sie unter *Releases* ab. Lokal unter Windows geht es auch: `npm ci` und `npm run build:win` (Ergebnis in `dist/`).
 Zum Ausprobieren ohne Bauen: `npm start`.
+
+**Geometrie der Shop-Räder:** Für die Räder aus dem Online-Shop sucht das Programm die Geometrietabelle
+des Herstellers (Sitzrohr, Oberrohr, Überstandshöhe, Reach, Stack je Rahmengröße). Zuerst in `window.GEOMETRIE`
+in `bestand.js` (eigene Einträge, haben Vorrang), dann in `geometrie-hersteller.js`. Zugeordnet wird über den
+Modellnamen (ganze Wörter, der genaueste Treffer gewinnt) und das Modelljahr aus der Artikelnummer
+(`STV23…` = 2023, `RM25…` = 2025). Ohne Treffer wird die Geometrie aus der Rahmengröße geschätzt.
+*Datei → Fehlende Geometrie anzeigen …* listet diese Modelle nach Marke, lagernde zuerst, mit „Liste kopieren“.
+Bibliothek auffrischen (z. B. zur neuen Saison), dauert etwa eine Stunde:
+`NODE_USE_ENV_PROXY=1 node tools/geometrie-holen.mjs --von 2022` (Node 22; `--nur stevens` oder `--nur rm` für
+einen Hersteller). Bereits gelesene Seiten merkt sich das Skript in `tools/.geometrie-cache.json`.
 
 **Lagerbestand live:** Mit *Datei → Lager-Verbindung einrichten …* ruft das Programm den Bestand direkt bei
 der Warenwirtschaft oder dem Shop ab: täglich zu festen Uhrzeiten (Standard 9:30, 12:30, 15:30). Die Fußleiste zeigt den Stand. Ohne Netz

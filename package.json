@@ -25,6 +25,7 @@
     "files": [
       "index.html",
       "bestand.js",
+      "geometrie-hersteller.js",
       "fonts/**",
       "desktop/main.js",
       "desktop/preload.js",

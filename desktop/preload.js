@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld("pwLager", {
   // cb({ zustand: { status: "aus"|"laedt"|"ok"|"fehler", stand?, anzahl?, fehler? }, daten? })
   beobachte: cb => { ipcRenderer.on("pw-lager", (_, d) => cb(d)); },
   beiDialog: cb => { ipcRenderer.on("pw-lager-dialog", () => cb()); },
+  // Menü Datei → Fehlende Geometrie anzeigen
+  beiGeoListe: cb => { ipcRenderer.on("pw-geo-liste", () => cb()); },
   einstellungen: () => ipcRenderer.invoke("pw-lager-einstellungen"),
   testen: (cfg, schluessel) => ipcRenderer.invoke("pw-lager-testen", cfg, schluessel),
   speichern: (cfg, schluessel) => ipcRenderer.invoke("pw-lager-speichern", cfg, schluessel),

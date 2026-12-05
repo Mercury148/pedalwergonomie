@@ -370,6 +370,7 @@ function menue() {
         { type: "separator" },
         { label: t("Lager-Verbindung einrichten …", "Set up stock connection …"), click: (_, w) => w && w.webContents.send("pw-lager-dialog") },
         { label: t("Lagerbestand jetzt abrufen", "Fetch stock now"), accelerator: "CmdOrCtrl+L", click: () => aktualisiereLager() },
+        { label: t("Fehlende Geometrie anzeigen …", "Show missing geometry …"), click: (_, w) => w && w.webContents.send("pw-geo-liste") },
         { type: "separator" },
         { label: t("Beenden", "Exit"), role: "quit" }
       ]
