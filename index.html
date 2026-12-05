@@ -137,6 +137,7 @@ button, input { font: inherit; color: inherit; }
 .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 18px; }
 .brand { font-size: clamp(1.7rem, 4.2vw, 2.3rem); font-weight: 700; line-height: 1; letter-spacing: .005em; white-space: nowrap; }
 .b-green { color: var(--green); font-weight: 400; }
+.beta-tag { display: inline-block; vertical-align: super; margin-left: 10px; padding: 3px 9px 2px; border-radius: 6px; background: var(--warn); color: #1f251c; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.2; }
 .b-white { color: #ffffff; font-weight: 700; }
 .steps { display: flex; gap: 6px; flex-wrap: wrap; }
 .step-btn { display: flex; align-items: center; gap: 10px; background: transparent; border: 1px solid rgba(255,255,255,.28); color: var(--head-fg); border-radius: 999px; padding: 6px 16px 6px 6px; cursor: pointer; font-weight: 500; }
@@ -146,6 +147,10 @@ button, input { font: inherit; color: inherit; }
 .step-btn:hover:not([aria-current="step"]) { border-color: var(--green); }
 
 main { padding-block: 28px 64px; }
+/* Bildschirmanpassung: auf großen Fenstern wird die Seite so skaliert, dass Schritt 1 ohne Scrollen passt */
+body.passend main { padding-bottom: 20px; }
+/* Schritt 2: Filterspalte bleibt beim Scrollen der Ergebnisse stehen (scrollt bei Bedarf in sich) */
+body.passend .s2 .aside { position: sticky; top: 12px; max-height: calc(100vh / var(--z, 1) - 24px - var(--fuss-h, 0px)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 4px; }
 .lead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; margin-bottom: 22px; }
 .lead h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700; color: var(--fg); }
 .lead p { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
@@ -230,6 +235,23 @@ input[type="range"] { width: 100%; accent-color: var(--green); margin: 4px 0 0; 
 .targets th:first-child, .targets td:first-child { text-align: left; }
 .targets thead th { font-weight: 600; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
 .targets-note { font-size: .8rem; color: var(--muted); margin: 8px 0 0; }
+.ziel-box { max-width: 520px; margin: 6px 0 4px; }
+.ziel-box h3 { font-size: .95rem; margin: 0 0 6px; }
+/* Detailansicht: passende Größen */
+.d-reco-top .gross { font-size: 1.35rem; }
+.gr-titel { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; margin: 12px 0 6px; }
+.gr-liste { display: flex; flex-wrap: wrap; gap: 8px; }
+.gr { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 7px; background: var(--surface); min-width: 72px; }
+.gr b { display: block; font-size: 1.05rem; line-height: 1.2; }
+.gr small { display: block; font-size: .75rem; color: var(--muted); white-space: nowrap; }
+.gr.l1 { border-color: var(--green); }
+.gr.l2 { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); }
+.gr.l3 { border-style: dashed; }
+.gr.empf { background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green); }
+.gr-nicht { font-size: .82rem; color: var(--muted); margin: 8px 0 0; }
+.grundlage { font-size: .82rem; color: var(--muted); margin: 12px 0 0; border-top: 1px solid var(--line); padding-top: 10px; }
+.grundlage b { color: var(--fg); font-weight: 600; }
+.tile-auch { color: var(--muted); font-weight: 500; font-size: .85rem; }
 
 .results-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 14px; }
 .results-head h2 { font-size: 1.35rem; font-weight: 700; }
@@ -240,7 +262,16 @@ input[type="range"] { width: 100%; accent-color: var(--green); margin: 4px 0 0; 
 .tile-img { position: relative; aspect-ratio: 4 / 3; background: var(--surface); display: grid; place-items: center; border-bottom: 1px solid var(--line); max-width: 100%; }
 .tile-img img { width: 100%; height: 100%; object-fit: cover; }
 .tile-img svg { width: 82%; height: auto; }
-.tile-img .stock { position: absolute; left: 10px; top: 10px; }
+.tile-img .stock { position: absolute; left: 10px; top: 10px; z-index: 1; }
+.tile-img img.shopbild, .d-img img.shopbild { position: absolute; inset: 0; object-fit: contain; background: #fff; padding: 6px; }
+.d-img { position: relative; }
+.badge.einzel { position: absolute; right: 10px; top: 10px; z-index: 1; background: var(--green); color: var(--on-green); }
+.badge.einzel::before { content: "★"; width: auto; height: auto; background: none; font-size: .8rem; line-height: 1; }
+.badge.einzel.einzel-inline { position: static; }
+.tile.ist-einzel { border-color: var(--green); box-shadow: 0 0 0 1px var(--green), var(--shadow); }
+.chip-einzel { margin-top: 14px; }
+.geo-hinweis { font-size: .82rem; color: var(--muted); margin: 8px 0 0; }
+.shop-link { display: inline-block; margin-top: 10px; color: var(--green-ink); font-weight: 600; }
 .tile-body { padding: 12px 14px 14px; display: grid; gap: 6px; flex: 1; align-content: start; }
 .tile-name { font-size: 1.12rem; font-weight: 700; line-height: 1.2; }
 .tile-meta { font-size: .88rem; color: var(--muted); }
@@ -314,10 +345,10 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
 
 <header class="top">
   <div class="wrap">
-    <div class="brand" aria-label="PedalwErgonomie"><span class="b-green">Pedalw</span><span class="b-white">Ergonomie</span></div>
-    <nav class="steps" aria-label="Ablauf">
-      <button class="step-btn" id="tab1" data-step="1" aria-current="step"><span class="n">1</span>Körpermaße</button>
-      <button class="step-btn" id="tab2" data-step="2"><span class="n">2</span>Wunschrad &amp; Ergebnisse</button>
+    <div class="brand" aria-label="PedalwErgonomie"><span class="b-green">Pedalw</span><span class="b-white">Ergonomie</span><span class="beta-tag" id="beta-tag" hidden>Beta</span></div>
+    <nav class="steps" aria-label="Ablauf" data-i-aria="nav">
+      <button class="step-btn" id="tab1" data-step="1" aria-current="step"><span class="n">1</span><span data-i="tab1">Körpermaße</span></button>
+      <button class="step-btn" id="tab2" data-step="2"><span class="n">2</span><span data-i="tab2">Wunschrad &amp; Ergebnisse</span></button>
     </nav>
   </div>
 </header>
@@ -327,9 +358,9 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   <section id="step1">
     <div class="lead">
       <div>
-        <div class="eyebrow">Schritt 1 von 2</div>
-        <h1>Proportionen der Kundin oder des Kunden</h1>
-        <p>Körpergröße, Arm- und Schrittlänge eingeben. Die Figur zeigt, wie die Maße vom Durchschnitt abweichen. Die gepunkteten Linien markieren die Durchschnittsgröße von Männern und Frauen in Deutschland.</p>
+        <div class="eyebrow" data-i="s1.eyebrow">Schritt 1 von 2</div>
+        <h1 data-i="s1.h1">Proportionen der Kundin oder des Kunden</h1>
+        <p data-i="s1.p">Körpergröße, Arm- und Schrittlänge eingeben. Die Figur zeigt, wie die Maße vom Durchschnitt abweichen. Die gepunkteten Linien markieren die Durchschnittsgröße von Männern und Frauen in Deutschland.</p>
       </div>
     </div>
 
@@ -337,35 +368,35 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
       <form class="panel" id="form1" novalidate>
         <div class="field">
           <div class="field-row">
-            <label for="h">Körpergröße</label>
+            <label for="h" data-i="lbl.h">Körpergröße</label>
             <div class="unit-in"><input id="h" type="number" inputmode="decimal" min="130" max="215" step="0.5"><span>cm</span></div>
           </div>
-          <input id="h-r" type="range" min="130" max="215" step="0.5" aria-label="Körpergröße Schieberegler">
+          <input id="h-r" type="range" min="130" max="215" step="0.5" aria-label="Körpergröße Schieberegler" data-i-aria="aria.h">
         </div>
         <div class="field">
           <div class="field-row">
-            <label for="leg">Schrittlänge <span class="auto-tag" id="leg-auto">wächst mit</span></label>
+            <label for="leg"><span data-i="lbl.leg">Schrittlänge</span> <span class="auto-tag" id="leg-auto" data-i="auto">wächst mit</span></label>
             <div class="unit-in"><input id="leg" type="number" inputmode="decimal" min="55" max="110" step="0.5"><span>cm</span></div>
           </div>
-          <input id="leg-r" type="range" min="55" max="110" step="0.5" aria-label="Schrittlänge Schieberegler">
+          <input id="leg-r" type="range" min="55" max="110" step="0.5" aria-label="Schrittlänge Schieberegler" data-i-aria="aria.leg">
           <div class="field-row" style="justify-content:flex-end"><span class="dev" id="leg-dev"></span></div>
         </div>
         <div class="field">
           <div class="field-row">
-            <label for="arm">Armlänge <span class="auto-tag" id="arm-auto">wächst mit</span></label>
+            <label for="arm"><span data-i="lbl.arm">Armlänge</span> <span class="auto-tag" id="arm-auto" data-i="auto">wächst mit</span></label>
             <div class="unit-in"><input id="arm" type="number" inputmode="decimal" min="45" max="95" step="0.5"><span>cm</span></div>
           </div>
-          <input id="arm-r" type="range" min="45" max="95" step="0.5" aria-label="Armlänge Schieberegler">
+          <input id="arm-r" type="range" min="45" max="95" step="0.5" aria-label="Armlänge Schieberegler" data-i-aria="aria.arm">
           <div class="field-row" style="justify-content:flex-end"><span class="dev" id="arm-dev"></span></div>
         </div>
-        <div class="note-row" style="justify-content:flex-end"><button type="button" class="link-btn" id="reset" style="margin-top:14px">Neue Messung</button></div>
-        <button type="submit" class="btn btn-primary">Weiter zu Schritt 2 →</button>
+        <div class="note-row" style="justify-content:flex-end"><button type="button" class="link-btn" id="reset" style="margin-top:14px" data-i="reset">Neue Messung</button></div>
+        <button type="submit" class="btn btn-primary" data-i="weiter">Weiter zu Schritt 2 →</button>
       </form>
 
       <div class="figure-card">
         <div>
-          <svg class="vitruv" id="vitruv" viewBox="-0.8 -0.31 1.6 1.4" role="img" aria-label="Proportionsfigur nach Vitruv"></svg>
-          <div class="legend"><span><i></i>Kunde / Kundin</span><span><i class="hl"></i>Arm- und Schrittlänge</span><span><i class="avg"></i>Durchschnitt bei gleicher Größe</span></div>
+          <svg class="vitruv" id="vitruv" viewBox="-0.8 -0.31 1.6 1.4" role="img" aria-label="Proportionsfigur nach Vitruv" data-i-aria="aria.vitruv"></svg>
+          <div class="legend"><span><i></i><span data-i="lg1">Kunde / Kundin</span></span><span><i class="hl"></i><span data-i="lg2">Arm- und Schrittlänge</span></span><span><i class="avg"></i><span data-i="lg3">Durchschnitt bei gleicher Größe</span></span></div>
         </div>
         <div class="traits" id="traits"></div>
       </div>
@@ -376,42 +407,38 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   <section id="step2" hidden>
     <div class="lead">
       <div>
-        <div class="eyebrow">Schritt 2 von 2</div>
-        <h1>Wunschrad und passende Räder</h1>
-        <p>Rahmenform und Schaltungsart wählen. Für jedes Modell wird die passende Rahmengröße berechnet.</p>
+        <div class="eyebrow" data-i="s2.eyebrow">Schritt 2 von 2</div>
+        <h1 data-i="s2.h1">Wunschrad und passende Räder</h1>
+        <p data-i="s2.p">Rahmenform und Schaltungsart wählen. Für jedes Modell wird die passende Rahmengröße berechnet.</p>
       </div>
     </div>
 
     <div class="s2">
       <aside class="aside">
         <div class="panel">
-          <h2>Kunde / Kundin</h2>
+          <h2 data-i="kunde">Kunde / Kundin</h2>
           <div class="cust">
             <svg id="mini" viewBox="-0.72 -0.27 1.44 1.36" aria-hidden="true"></svg>
             <dl id="cust-dl"></dl>
           </div>
-          <p style="margin:10px 0 0"><button class="link-btn" type="button" data-goto="1">Maße ändern</button></p>
+          <p style="margin:10px 0 0"><button class="link-btn" type="button" data-goto="1" data-i="aendern">Maße ändern</button></p>
         </div>
 
         <div class="panel">
           <div class="switch-row switch-top">
             <label class="switch" for="ebike"><input type="checkbox" id="ebike" role="switch"><span class="track"></span><svg class="bolt" width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M8.5 1 L1.5 10 H6.5 L5.5 17 L12.5 8 H7.5 Z" fill="currentColor"/></svg>E-Bike</label>
-            <span class="switch-state" id="ebike-state">Nein</span>
+            <span class="switch-state" id="ebike-state" data-i="nein">Nein</span>
           </div>
-          <h2>Kategorie</h2>
+          <h2 data-i="kategorie">Kategorie</h2>
           <div class="chips" id="chips-typ"></div>
-          <h2 style="margin-top:18px">Rahmenform</h2>
+          <h2 style="margin-top:18px" data-i="rahmenform">Rahmenform</h2>
           <div class="chips" id="chips-form"></div>
-          <h2 style="margin-top:18px">Schaltungsart</h2>
+          <h2 style="margin-top:18px" data-i="schaltungsart">Schaltungsart</h2>
           <div class="chips" id="chips-schaltung"></div>
-          <p class="filter-note">Nichts gewählt bedeutet: alle Varianten zeigen.</p>
+          <div class="chips chip-einzel" id="einzel-box" hidden><button type="button" class="chip" id="nur-einzel" aria-pressed="false"><span aria-hidden="true">★</span><span data-i="nur.einzel">Nur Einzelstücke</span></button></div>
+          <p class="filter-note" data-i="filternote">Nichts gewählt bedeutet: alle Varianten zeigen.</p>
         </div>
 
-        <div class="panel">
-          <h2>Zielwerte nach Radtyp</h2>
-          <table class="targets" id="targets"></table>
-          <p class="targets-note" id="targets-note"></p>
-        </div>
       </aside>
 
       <div>
@@ -425,14 +452,20 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     </div>
 
     <details class="method">
-      <summary>So wird gerechnet</summary>
-      <ul>
+      <summary data-i="methode">So wird gerechnet</summary>
+      <ul data-i="methode.liste">
         <li>Durchschnittswerte bezogen auf die Körpergröße: Schrittlänge 47 %, Armlänge (Schultereck–Fingerspitze) 39 %, Oberkörper inkl. Kopf (Größe − Schrittlänge) 53 %.</li>
         <li>Ideale Rahmenhöhe = Schrittlänge × Faktor je Radtyp (Trekking/Urban 0,66 · Gravel 0,65 · MTB 0,52).</li>
         <li>Ideale Oberrohrlänge = Körpergröße × Faktor je Radtyp (Trekking 0,334 · Urban 0,326 · Gravel 0,318 · MTB 0,35) × Reichweiten-Index aus Oberkörper und Arm.</li>
-        <li>Überstand = Schrittlänge + 1,5 cm Schuhsohle − Überstandshöhe des Rahmens. Mindestens 2 cm (Trekking, Urban), 2,5 cm (Gravel), 5 cm (MTB). Bei Tiefeinsteigern unkritisch.</li>
+        <li>Gibt der Hersteller Reach und Stack an, zählen diese statt des Oberrohrs (bei abfallenden Oberrohren aussagekräftiger): idealer Reach = Körpergröße × Faktor (Trekking 0,218 · Urban 0,208 · Gravel 0,218 · MTB 0,263) × Reichweiten-Index, idealer Stack = Körpergröße × Faktor (0,345 · 0,36 · 0,33 · 0,355), bei langen Beinen etwas höher. Ein kürzeres Sitzrohr zählt dann kaum, weil die Sattelstütze das ausgleicht.</li>
+        <li>Überstand = Schrittlänge + 1,5 cm Schuhsohle − Überstandshöhe des Rahmens. Mindestens 2 cm (Trekking, Urban), 2,5 cm (Gravel, MTB). Bei Tiefeinsteigern unkritisch.</li>
         <li>Passung: 100 Punkte minus Abzüge für Abweichung bei Rahmenhöhe und Oberrohr sowie fehlenden Überstand. Ab 75 „passt sehr gut“, ab 55 „passt gut“, ab 35 „passt bedingt“ (mit Vorbau oder Sattelstütze anpassbar).</li>
       </ul>
+      <div class="ziel-box">
+        <h3 data-i="zielwerte">Zielwerte nach Radtyp für diese Person</h3>
+        <table class="targets" id="targets"></table>
+        <p class="targets-note" id="targets-note"></p>
+      </div>
     </details>
   </section>
 </main>
@@ -448,51 +481,51 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
 
 <dialog id="lager-dlg" aria-labelledby="lg-titel">
   <form class="lg" id="lg-form" method="dialog" novalidate>
-    <button type="button" class="close" id="lg-x" aria-label="Schließen">×</button>
-    <h2 id="lg-titel">Lager-Verbindung</h2>
-    <p class="lg-intro">Das Programm gleicht den Lagerbestand täglich zu festen Uhrzeiten ab. Ohne Verbindung zeigt es den zuletzt abgerufenen Stand.</p>
+    <button type="button" class="close" id="lg-x" aria-label="Schließen" data-i-aria="schliessen">×</button>
+    <h2 id="lg-titel" data-i="lg.titel">Lager-Verbindung</h2>
+    <p class="lg-intro" data-i="lg.intro">Das Programm gleicht den Lagerbestand täglich zu festen Uhrzeiten ab. Ohne Verbindung zeigt es den zuletzt abgerufenen Stand.</p>
     <fieldset class="lg-art">
-      <legend>Quelle</legend>
-      <label><input type="radio" name="lg-art" value="shop"> Online-Shop <small>(Kategorieseiten, Ampel grün = lagernd)</small></label>
-      <label><input type="radio" name="lg-art" value="json"> Schnittstelle der Warenwirtschaft <small>(JSON)</small></label>
+      <legend data-i="lg.quelle">Quelle</legend>
+      <label><input type="radio" name="lg-art" value="shop"> <span data-i="lg.art.shop">Online-Shop <small>(Kategorieseiten, Ampel grün = lagernd)</small></span></label>
+      <label><input type="radio" name="lg-art" value="json"> <span data-i="lg.art.json">Schnittstelle der Warenwirtschaft <small>(JSON)</small></span></label>
     </fieldset>
     <div class="lg-shop" id="lg-shop">
-      <label class="lg-f"><span>Kategorieseiten im Shop – eine Adresse pro Zeile</span>
+      <label class="lg-f"><span data-i="lg.seiten">Kategorieseiten im Shop – eine Adresse pro Zeile</span>
         <textarea id="lg-seiten" rows="4" spellcheck="false" placeholder="https://shop.pedalwerk.de/E-Bikes/E-Cross-E-Gravel.htm?a=catalog&amp;p=1051"></textarea></label>
-      <p class="lg-hint">Die Adresse aus der Browserzeile kopieren, während die Kategorie im Shop offen ist. Grün gilt als im Laden vorhanden, alles andere als bestellbar mit der Lieferzeit aus dem Shop. Stückzahlen zeigt der Shop nicht.</p>
+      <p class="lg-hint" data-i="lg.hint.shop">Die Adresse aus der Browserzeile kopieren, während die Kategorie im Shop offen ist. Grün gilt als im Laden vorhanden, alles andere als bestellbar mit der Lieferzeit aus dem Shop. Stückzahlen zeigt der Shop nicht.</p>
     </div>
     <div class="lg-json" id="lg-json">
-    <label class="lg-f"><span>Adresse der Schnittstelle</span>
+    <label class="lg-f"><span data-i="lg.url">Adresse der Schnittstelle</span>
       <input id="lg-url" type="url" placeholder="https://…/api/artikel" autocomplete="off" spellcheck="false" required></label>
-    <label class="lg-f"><span>API-Schlüssel</span>
+    <label class="lg-f"><span data-i="lg.key">API-Schlüssel</span>
       <input id="lg-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="falls nötig"></label>
-    <div class="lg-key-info" id="lg-key-info" hidden>Ein Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten. <button type="button" class="lg-link" id="lg-key-del">Schlüssel löschen</button></div>
+    <div class="lg-key-info" id="lg-key-info" hidden><span data-i="lg.keyinfo">Ein Schlüssel ist gespeichert. Leer lassen, um ihn zu behalten.</span> <button type="button" class="lg-link" id="lg-key-del" data-i="lg.keydel">Schlüssel löschen</button></div>
     </div>
-    <label class="lg-f"><span>Abruf täglich um</span>
+    <label class="lg-f"><span data-i="lg.zeiten">Abruf täglich um</span>
       <input id="lg-zeiten" type="text" inputmode="numeric" spellcheck="false" placeholder="09:30, 12:30, 15:30"></label>
-    <p class="lg-hint lg-eng">Uhrzeiten mit Komma getrennt. Beim Start ruft das Programm nur ab, wenn seit dem letzten Abgleich ein Termin verpasst wurde. Von Hand jederzeit mit ⟳ in der Fußleiste.</p>
+    <p class="lg-hint lg-eng" data-i="lg.hint.zeiten">Uhrzeiten mit Komma getrennt. Beim Start ruft das Programm nur ab, wenn seit dem letzten Abgleich ein Termin verpasst wurde. Von Hand jederzeit mit ⟳ in der Fußleiste.</p>
     <details class="lg-mehr lg-json-nur">
-      <summary>Erweitert – Anmeldung und Feldnamen</summary>
-      <p class="lg-hint">Leere Felder werden automatisch erkannt. Eintragen nur, wenn der Test keine Artikel findet. Verschachtelte Felder mit Punkt, z. B. <code>data.items</code>.</p>
+      <summary data-i="lg.erweitert">Erweitert – Anmeldung und Feldnamen</summary>
+      <p class="lg-hint" data-i="lg.hint.felder">Leere Felder werden automatisch erkannt. Eintragen nur, wenn der Test keine Artikel findet. Verschachtelte Felder mit Punkt, z. B. <code>data.items</code>.</p>
       <div class="lg-grid">
-        <label class="lg-f"><span>Header für den Schlüssel</span><input id="lg-header" placeholder="Authorization" spellcheck="false"></label>
-        <label class="lg-f"><span>Wort davor</span><input id="lg-praefix" placeholder="Bearer (keins: -)" spellcheck="false"></label>
-        <label class="lg-f"><span>Pfad zur Artikelliste</span><input id="lg-liste" placeholder="automatisch" spellcheck="false"></label>
-        <label class="lg-f"><span>Feld Artikelnummer</span><input id="lg-f-nr" placeholder="automatisch" spellcheck="false"></label>
-        <label class="lg-f"><span>Feld verfügbarer Bestand</span><input id="lg-f-best" placeholder="automatisch" spellcheck="false"></label>
-        <label class="lg-f"><span>Feld Lieferzeit</span><input id="lg-f-lz" placeholder="automatisch" spellcheck="false"></label>
-        <label class="lg-f lg-breit"><span>Nur Artikelnummern, die so beginnen (kommagetrennt)</span><input id="lg-praefixe" placeholder="alle" spellcheck="false"></label>
+        <label class="lg-f"><span data-i="lg.header">Header für den Schlüssel</span><input id="lg-header" placeholder="Authorization" spellcheck="false"></label>
+        <label class="lg-f"><span data-i="lg.praefix">Wort davor</span><input id="lg-praefix" placeholder="Bearer (keins: -)" data-i-ph="ph.praefix" spellcheck="false"></label>
+        <label class="lg-f"><span data-i="lg.liste">Pfad zur Artikelliste</span><input id="lg-liste" placeholder="automatisch" data-i-ph="ph.auto" spellcheck="false"></label>
+        <label class="lg-f"><span data-i="lg.fnr">Feld Artikelnummer</span><input id="lg-f-nr" placeholder="automatisch" data-i-ph="ph.auto" spellcheck="false"></label>
+        <label class="lg-f"><span data-i="lg.fbest">Feld verfügbarer Bestand</span><input id="lg-f-best" placeholder="automatisch" data-i-ph="ph.auto" spellcheck="false"></label>
+        <label class="lg-f"><span data-i="lg.flz">Feld Lieferzeit</span><input id="lg-f-lz" placeholder="automatisch" data-i-ph="ph.auto" spellcheck="false"></label>
+        <label class="lg-f lg-breit"><span data-i="lg.praefixe">Nur Artikelnummern, die so beginnen (kommagetrennt)</span><input id="lg-praefixe" placeholder="alle" data-i-ph="ph.alle" spellcheck="false"></label>
       </div>
     </details>
     <div class="lg-ergebnis" id="lg-ergebnis" role="status" aria-live="polite" hidden></div>
     <div class="lg-knoepfe">
-      <button type="button" class="btn btn-ghost lg-entf" id="lg-entf" hidden>Verbindung entfernen</button>
+      <button type="button" class="btn btn-ghost lg-entf" id="lg-entf" hidden data-i="lg.entf">Verbindung entfernen</button>
       <span class="lg-rechts">
-        <button type="button" class="btn btn-ghost" id="lg-test">Verbindung testen</button>
-        <button type="submit" class="btn btn-primary" id="lg-save">Speichern</button>
+        <button type="button" class="btn btn-ghost" id="lg-test" data-i="lg.test">Verbindung testen</button>
+        <button type="submit" class="btn btn-primary" id="lg-save" data-i="lg.save">Speichern</button>
       </span>
     </div>
-    <p class="lg-fuss lg-json-nur">Der Schlüssel wird verschlüsselt in deinem Windows-Benutzerkonto gespeichert, nicht im Datenordner und nicht im Programm.</p>
+    <p class="lg-fuss lg-json-nur" data-i="lg.fuss">Der Schlüssel wird verschlüsselt in deinem Windows-Benutzerkonto gespeichert, nicht im Datenordner und nicht im Programm.</p>
   </form>
 </dialog>
 
@@ -505,10 +538,12 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   const AVG = { leg: 0.47, arm: 0.39, torso: 0.53, shoulder: 0.22 };
   const SHOE_MM = 15;
   const TYP = {
-    Trekking: { rh: 0.66,  ot: 0.334, clear: 20, tolH: 2.5 },
-    Urban:    { rh: 0.66,  ot: 0.326, clear: 20, tolH: 2.5 },
-    Gravel:   { rh: 0.65,  ot: 0.318, clear: 25, tolH: 2.0 },
-    MTB:      { rh: 0.52,  ot: 0.35,  clear: 50, tolH: 2.5 }
+    // rh/ot: Faktoren für Rahmenhöhe (× Schrittlänge) und Oberrohr (× Körpergröße)
+    // reach/stack: Faktoren × Körpergröße – genutzt, sobald der Hersteller Reach und Stack angibt
+    Trekking: { rh: 0.66,  ot: 0.334, reach: 0.218, stack: 0.345, clear: 20, tolH: 2.5 },
+    Urban:    { rh: 0.66,  ot: 0.326, reach: 0.208, stack: 0.360, clear: 20, tolH: 2.5 },
+    Gravel:   { rh: 0.65,  ot: 0.318, reach: 0.218, stack: 0.330, clear: 25, tolH: 2.0 },
+    MTB:      { rh: 0.52,  ot: 0.35,  reach: 0.263, stack: 0.355, clear: 25, tolH: 2.5 }
   };
   const KATEGORIEN = ["Trekking", "Urban", "Gravel", "MTB"];
   const FORMEN = ["Diamant", "Trapez", "Tiefeinsteiger"];
@@ -530,6 +565,78 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   const DESKTOP = window.pwDesktop && typeof window.pwDesktop === "object" ? window.pwDesktop : null;
   const STAMM = DESKTOP && Array.isArray(DESKTOP.bestand) && DESKTOP.bestand.length ? DESKTOP.bestand
     : Array.isArray(window.BESTAND) ? window.BESTAND : [];
+  // Geometrie-Bibliothek für Shop-Räder: Einträge aus dem Datenordner zuerst, dann die mitgelieferten
+  const GEO_BIB = [...(DESKTOP && Array.isArray(DESKTOP.geometrie) ? DESKTOP.geometrie : []), ...(Array.isArray(window.GEOMETRIE) ? window.GEOMETRIE : [])];
+  /* ======================= Sprache (Deutsch / Englisch) =======================
+   * Deutsch steht im HTML, Englisch hier. Elemente mit data-i="schlüssel" bekommen den Text aus EN,
+   * data-i-aria / data-i-ph übersetzen aria-label bzw. placeholder. Im Windows-Programm: Menü Ansicht → Sprache.
+   */
+  let sprache = DESKTOP && DESKTOP.sprache === "en" ? "en" : "de";
+  const T = (de, en) => (sprache === "en" ? en : de);
+  const LOC = () => (sprache === "en" ? "en-GB" : "de-DE");
+  const EN = {
+    "nav": "Steps", "tab1": "Body measurements", "tab2": "Bike wishes &amp; results",
+    "s1.eyebrow": "Step 1 of 2", "s1.h1": "Customer proportions",
+    "s1.p": "Enter height, arm length and inseam. The figure shows how the measurements differ from the average. The dotted lines mark the average height of men and women in Germany.",
+    "lbl.h": "Height", "aria.h": "Height slider", "lbl.leg": "Inseam", "aria.leg": "Inseam slider",
+    "lbl.arm": "Arm length", "aria.arm": "Arm length slider", "auto": "scales with height",
+    "reset": "New measurement", "weiter": "Continue to step 2 →", "aria.vitruv": "Proportion figure after Vitruvius",
+    "lg1": "Customer", "lg2": "Arm length and inseam", "lg3": "Average at the same height",
+    "s2.eyebrow": "Step 2 of 2", "s2.h1": "Preferred bike and matching bikes",
+    "s2.p": "Choose frame style and gear type. The right frame size is calculated for every model.",
+    "kunde": "Customer", "nein": "No", "nur.einzel": "Unique bikes only", "aendern": "Change measurements", "kategorie": "Category", "rahmenform": "Frame style",
+    "schaltungsart": "Gear type", "filternote": "Nothing selected means: show all variants.", "zielwerte": "Target values by bike type for this person",
+    "methode": "How it is calculated",
+    "methode.liste": `<li>Averages relative to height: inseam 47 %, arm length (shoulder tip to fingertip) 39 %, upper body incl. head (height − inseam) 53 %.</li>
+        <li>Ideal frame size = inseam × factor per bike type (Trekking/Urban 0.66 · Gravel 0.65 · MTB 0.52).</li>
+        <li>Ideal top tube length = height × factor per bike type (Trekking 0.334 · Urban 0.326 · Gravel 0.318 · MTB 0.35) × reach index from upper body and arm.</li>
+        <li>If the manufacturer lists reach and stack, these count instead of the top tube (more meaningful with sloping top tubes): ideal reach = height × factor (Trekking 0.218 · Urban 0.208 · Gravel 0.218 · MTB 0.263) × reach index, ideal stack = height × factor (0.345 · 0.36 · 0.33 · 0.355), slightly higher with long legs. A shorter seat tube then barely counts because the seatpost compensates.</li>
+        <li>Standover clearance = inseam + 1.5 cm shoe sole − standover height of the frame. At least 2 cm (Trekking, Urban), 2.5 cm (Gravel, MTB). Not critical for step-through frames.</li>
+        <li>Fit: 100 points minus deductions for deviation in frame size and top tube and for missing standover clearance. From 75 “very good fit”, from 55 “good fit”, from 35 “limited fit” (adjustable with stem or seatpost).</li>`,
+    "schliessen": "Close", "lg.titel": "Stock connection",
+    "lg.intro": "The program syncs the stock every day at fixed times. Without a connection it shows the last retrieved status.",
+    "lg.quelle": "Source", "lg.art.shop": "Online shop <small>(category pages, green light = in stock)</small>",
+    "lg.art.json": "Inventory system interface <small>(JSON)</small>", "lg.seiten": "Category pages in the shop – one address per line",
+    "lg.hint.shop": "Copy the address from the browser bar while the category is open in the shop. Green counts as available in the store, everything else as orderable with the delivery time from the shop. The shop does not show quantities.",
+    "lg.url": "Interface address", "lg.key": "API key", "lg.keyinfo": "A key is saved. Leave empty to keep it.", "lg.keydel": "Delete key",
+    "lg.zeiten": "Sync daily at",
+    "lg.hint.zeiten": "Separate times with commas. At startup the program only syncs if a scheduled time was missed since the last sync. Manually at any time with ⟳ in the footer.",
+    "lg.erweitert": "Advanced – authentication and field names",
+    "lg.hint.felder": "Empty fields are detected automatically. Only fill in if the test finds no items. Nested fields with a dot, e.g. <code>data.items</code>.",
+    "lg.header": "Header for the key", "lg.praefix": "Word before it", "ph.praefix": "Bearer (none: -)", "lg.liste": "Path to the item list",
+    "ph.auto": "automatic", "lg.fnr": "Item number field", "lg.fbest": "Available stock field", "lg.flz": "Delivery time field",
+    "lg.praefixe": "Only item numbers starting with (comma-separated)", "ph.alle": "all",
+    "lg.entf": "Remove connection", "lg.test": "Test connection", "lg.save": "Save",
+    "lg.fuss": "The key is stored encrypted in your Windows user account, not in the data folder and not in the program."
+  };
+  // Werte aus den Stammdaten (bleiben intern deutsch, nur die Anzeige wird übersetzt)
+  const WERTE_EN = {
+    Diamant: "Diamond", Trapez: "Trapeze", Tiefeinsteiger: "Step-through",
+    Kettenschaltung: "Derailleur", Nabenschaltung: "Hub gear", Stufenlos: "Stepless", Singlespeed: "Single-speed",
+    Rahmen: "Frame", Gabel: "Fork", Bremsen: "Brakes", Reifen: "Tyres", Felgen: "Rims", Laufräder: "Wheels", Naben: "Hubs",
+    Lenker: "Handlebar", Vorbau: "Stem", Sattel: "Saddle", Sattelstütze: "Seatpost", Gewicht: "Weight",
+    Schalthebel: "Shifters", Schaltung: "Gears", Schaltwerk: "Rear derailleur", Umwerfer: "Front derailleur",
+    Kurbel: "Crankset", Kettenblatt: "Chainring", Kette: "Chain", Kassette: "Cassette", Ritzel: "Sprocket", Antrieb: "Drivetrain",
+    Schutzbleche: "Mudguards", Licht: "Lights", Gepäckträger: "Rack", Motor: "Motor", Akku: "Battery", Display: "Display"
+  };
+  const wert = v => (sprache === "en" && WERTE_EN[v]) || v;
+  // Lieferzeiten aus Shop/Stammdaten („ca. 3 Wochen“, „1-2 Tage“)
+  const lzText = v => sprache !== "en" ? String(v) : String(v)
+    .replace(/\bca\.\s*/g, "approx. ").replace(/\bWochen\b/g, "weeks").replace(/\bWoche\b/g, "week")
+    .replace(/\bTage[n]?\b/g, "days").replace(/\bTag\b/g, "day").replace(/\bWerktage[n]?\b/g, "working days")
+    .replace(/\bMonate[n]?\b/g, "months").replace(/\bsofort lieferbar\b/gi, "available immediately").replace(/\bauf Anfrage\b/gi, "on request");
+  function wendeSpracheAn() {
+    document.documentElement.lang = sprache;
+    const tausche = (attr, lies, setze) => document.querySelectorAll(`[${attr}]`).forEach(e => {
+      const k = "de" + attr.replace(/\W/g, "");
+      if (!(k in e.dataset)) e.dataset[k] = lies(e);
+      setze(e, (sprache === "en" && EN[e.getAttribute(attr)]) || e.dataset[k]);
+    });
+    tausche("data-i", e => e.innerHTML, (e, v) => { e.innerHTML = v; });
+    tausche("data-i-aria", e => e.getAttribute("aria-label"), (e, v) => e.setAttribute("aria-label", v));
+    tausche("data-i-ph", e => e.placeholder, (e, v) => { e.placeholder = v; });
+  }
+
   let BIKES = STAMM;
   const quelle = { art: "beispiel", stand: null, anzahl: 0 };
   let lagerZustand = { status: "aus" };   // nur im Windows-Programm: Stand des Live-Abrufs
@@ -545,6 +652,14 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     const artikel = Array.isArray(daten.artikel) ? daten.artikel : [];
     const modelle = (Array.isArray(daten.modelle) ? daten.modelle : []).filter(gueltigesModell);
     if (!artikel.length && !modelle.length) return; // nichts geliefert → Beispieldaten bleiben
+    // Online-Shop mit Namen und Grundnummern: das ganze Sortiment kommt aus dem Shop
+    if (artikel.some(a => a && a.basis && a.name)) {
+      BIKES = baueShopSortiment(artikel);
+      quelle.art = art; quelle.stand = daten.stand || null; quelle.anzahl = artikel.length; quelle.name = daten.quelle || "Online-Shop";
+      $("#einzel-box").hidden = !BIKES.some(b => b.einzelstueck);
+      if (state.step === 2) renderResults();
+      return;
+    }
     const map = new Map(artikel.filter(a => a && a.artikelnr != null).map(a => [String(a.artikelnr), a]));
     const basis = new Map(STAMM.map(b => [b.id, b]));
     modelle.forEach(m => basis.set(m.id, m));
@@ -560,11 +675,105 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     quelle.art = art; quelle.stand = daten.stand || null; quelle.anzahl = map.size; quelle.name = daten.quelle || null;
     if (state.step === 2) renderResults();
   }
+  /* ======================= Sortiment aus dem Shop =======================
+   * Ist der Online-Shop die Lagerquelle, kommen ALLE Räder aus dem Shop – bestand.js dient dann nur noch
+   * als Geometrie-Bibliothek. Zusammenfassung über die Grundnummer (Teil vor dem „/“):
+   *   Variantenartikel (z. B. Stevens STV268023/6386…6389): ein Rad mit den Größen S, M, L, XL
+   *   Einzelartikel (z. B. Riese & Müller RM263007): jedes konfigurierte Rad ist ein eigenes Rad
+   * Ein Rad mit nur einer Größe im Shop ist ein Einzelstück und wird hervorgehoben.
+   * Geometrie: aus bestand.js, wenn ein Modell per `erkennung` (Namensteile) oder Grundnummer passt,
+   * sonst aus der Rahmengröße geschätzt (in der Detailansicht gekennzeichnet).
+   */
+  const BUCHSTABEN_CM = {
+    standard: { XXS: 40, XS: 43, S: 46, M: 51, L: 56, XL: 60, XXL: 64 },
+    MTB: { XXS: 34, XS: 37, S: 40, M: 44, L: 48, XL: 52, XXL: 56 },
+    R: { R1: 38, R2: 42, R3: 44, R4: 46, R5: 48, R6: 50 }   // Stevens-Fullys (E-Inception)
+  };
+  const enthaelt = (text, re) => re.test(" " + text + " ");
+  function rateTyp(name, kat) {
+    const n = name + " " + (kat || "");
+    if (enthaelt(n, /\b(E-?MTB|MTB|Mountain|Fully|Full Assist|Hardtail|Enduro|Trail|E-?Inception|E-?Sledge|E-?Whaka|Juke|E-?Maverick|E-?Tonga|E-?Agnello|AM|FS)\b/i)) return "MTB";
+    if (enthaelt(name, /\b(Gravel|Getaway|Prestige|Gravel)\b/i) || (/Gravel/i.test(kat || "") && !/\bCross\b/i.test(name))) return "Gravel";
+    if (enthaelt(name, /\b(Roadster|Swing\d?|Cruiser\d?|UBN|Courier|Molveno|City|Urban|Nevo\d?|Tinker|Culture|Frog)\b/i)) return "Urban";
+    if (/\b(City|Urban)\b/i.test(kat || "") && !/Trekking/i.test(kat || "")) return "Urban";
+    return "Trekking";
+  }
+  function rateForm(name) {
+    if (enthaelt(name, /\b(Lady|Wave|Swing\d?|Nevo\d?|Tiefeinsteiger|Damen|Comfort|Easy ?Entry|Step[- ]?Through)\b/i)) return "Tiefeinsteiger";
+    if (enthaelt(name, /\b(Mixte|Forma|LT|Trapez|Lowstep|Low)\b/i)) return "Trapez";
+    return "Diamant";
+  }
+  function rateSchaltung(name) {
+    if (enthaelt(name, /\b(Vario|Automatic|Enviolo|Nuvinci|stufenlos)\b/i)) return "Stufenlos";
+    if (enthaelt(name, /\b(Rohloff|Nexus|Alfine|Pinion|Nabe|Kindernay)\b/i)) return "Nabenschaltung";
+    if (enthaelt(name, /\b(Singlespeed|Single ?Speed)\b/i)) return "Singlespeed";
+    return "Kettenschaltung";
+  }
+  const istEbike = (name, kat) => /\bE-|E-Bike|\d{3,4} ?Wh\b|Riese (&|und) Müller/i.test(name + " " + (kat || ""));
+  // Größe aus dem Shop („56 cm“, „M“) → Rahmenhöhe in cm
+  function groesseCm(label, typ) {
+    const t = String(label || "").trim();
+    const cm = /^(\d{2})(?:[.,]\d)?\s*(cm)?$/i.exec(t);
+    if (cm) return +cm[1];
+    const b = BUCHSTABEN_CM.R[t.toUpperCase()] || (typ === "MTB" ? BUCHSTABEN_CM.MTB : BUCHSTABEN_CM.standard)[t.toUpperCase()];
+    return b || null;
+  }
+  const kurzLabel = l => String(l || "").replace(/\s*cm$/i, "").trim();
+  const gleicheGroesse = (a, b) => kurzLabel(a).toUpperCase() === kurzLabel(b).toUpperCase();
+  // Geschätzte Geometrie aus der Rahmenhöhe (Mittelwerte üblicher Trekking-, Urban-, Gravel- und MTB-Rahmen)
+  function schaetzeGeometrie(typ, form, rh) {
+    const f = { Trekking: [360, 4, 330, 8], Urban: [355, 4, 330, 8], Gravel: [330, 4.5, 330, 8], MTB: [390, 5, 420, 8] }[typ] || [360, 4, 330, 8];
+    let ueh = f[2] + f[3] * rh;
+    if (form === "Trapez") ueh -= 70;
+    if (form === "Tiefeinsteiger") ueh -= 300;
+    return { rh, ot: Math.round(f[0] + f[1] * rh), ueh: Math.round(ueh) };
+  }
+  // Modell aus bestand.js mit Geometrie: Grundnummer oder alle Wörter aus `erkennung` im Shop-Namen
+  function geometrieModell(name, basis) {
+    const n = name.toLowerCase();
+    return [...GEO_BIB, ...STAMM].find(m => (m.basis && String(m.basis) === basis) ||
+      (m.groessen || []).some(g => g.artikelnr != null && String(g.artikelnr).split("/")[0] === basis) ||
+      (Array.isArray(m.erkennung) ? m.erkennung : m.erkennung ? [m.erkennung] : []).some(e => String(e).toLowerCase().split(/\s+/).every(w => n.includes(w)))) || null;
+  }
+  function baueShopSortiment(artikel) {
+    const gruppen = new Map();
+    artikel.forEach(a => {
+      if (!a || !a.name || a.artikelnr == null) return;
+      const basis = String(a.basis || String(a.artikelnr).split("/")[0]);
+      if (!gruppen.has(basis)) gruppen.set(basis, []);
+      gruppen.get(basis).push(a);
+    });
+    const raeder = [];
+    gruppen.forEach((liste, basis) => {
+      const a0 = liste[0], modell = geometrieModell(a0.name, basis);
+      const typ = (modell && modell.typ) || rateTyp(a0.name, a0.kategorie);
+      const form = (modell && modell.form) || rateForm(a0.name);
+      const groessen = liste.map(a => {
+        const gm = modell && (modell.groessen || []).find(g => gleicheGroesse(g.label, a.groesse || ""));
+        const rh = gm ? +gm.rh : groesseCm(a.groesse, typ);
+        if (!rh) return null;                           // ohne Größe (z. B. Konfigurator-Artikel) nicht berechenbar
+        const geo = gm ? { rh: +gm.rh, ot: +gm.ot, ueh: +gm.ueh, ...(+gm.reach > 0 && +gm.stack > 0 ? { reach: +gm.reach, stack: +gm.stack } : {}) } : schaetzeGeometrie(typ, form, rh);
+        return { label: kurzLabel(a.groesse) || String(rh), artikelnr: String(a.artikelnr), ...geo,
+          lager: zahl(a.lager), ohneAnzahl: !!a.ohneAnzahl, lieferzeit: a.lieferzeit ? String(a.lieferzeit) : undefined, geschaetzt: !gm };
+      }).filter(Boolean).sort((x, y) => x.rh - y.rh);
+      if (!groessen.length) return;
+      raeder.push({
+        id: "shop-" + basis, basis, name: a0.name, marke: a0.marke || "",
+        typ, form, schaltung: (modell && modell.schaltung) || rateSchaltung(a0.name),
+        ebike: modell && modell.ebike != null ? !!modell.ebike : istEbike(a0.name, a0.kategorie),
+        bild: a0.bild || (modell && modell.bild) || "", link: a0.link || "",
+        lieferzeit: modell && modell.lieferzeit, komponenten: (modell && modell.komponenten) || [],
+        groessen, einzelstueck: liste.length === 1, ausShop: true, geschaetzt: groessen.some(g => g.geschaetzt)
+      });
+    });
+    return raeder;
+  }
+
   function quelleText() {
-    if (quelle.art === "beispiel") return DESKTOP && DESKTOP.bestandAusOrdner ? "Lagerdaten: aus bestand.js im Datenordner" : "Lagerdaten: Beispieldaten";
-    let t = quelle.art === "datei" ? (lagerZustand.status !== "aus" ? "Lagerdaten zwischengespeichert" : "Lagerdaten aus lager.json") : (quelle.name === "Online-Shop" ? "Lagerdaten aus dem Online-Shop" : "Lagerdaten live" + (quelle.art === "url" ? " (Endpunkt)" : ""));
+    if (quelle.art === "beispiel") return DESKTOP && DESKTOP.bestandAusOrdner ? T("Lagerdaten: aus bestand.js im Datenordner", "Stock data: from bestand.js in the data folder") : T("Lagerdaten: Beispieldaten", "Stock data: sample data");
+    let t = quelle.art === "datei" ? (lagerZustand.status !== "aus" ? T("Lagerdaten zwischengespeichert", "Stock data cached") : T("Lagerdaten aus lager.json", "Stock data from lager.json")) : (quelle.name === "Online-Shop" ? T("Lagerdaten aus dem Online-Shop", "Stock data from the online shop") : T("Lagerdaten live", "Live stock data") + (quelle.art === "url" ? T(" (Endpunkt)", " (endpoint)") : ""));
     const d = quelle.stand ? new Date(quelle.stand) : null;
-    if (d && !isNaN(d)) t += " · Stand " + d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    if (d && !isNaN(d)) t += T(" · Stand ", " · as of ") + d.toLocaleString(LOC(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     return t;
   }
   async function verbindeDatenquellen() {
@@ -598,7 +807,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   }
   window.radfinderLagerdaten = d => uebernehmeLagerdaten(d, "manuell"); // zum Testen in der Browser-Konsole
 
-  const state = { h: SAMPLE.h, leg: SAMPLE.leg, arm: SAMPLE.arm, typen: new Set(), ebike: false, formen: new Set(), schaltungen: new Set(), showPortfolio: false, step: 1, hSet: false, legSet: false, armSet: false };
+  const state = { h: SAMPLE.h, leg: SAMPLE.leg, arm: SAMPLE.arm, typen: new Set(), ebike: false, formen: new Set(), schaltungen: new Set(), showPortfolio: false, nurEinzel: false, step: 1, hSet: false, legSet: false, armSet: false };
 
   try {
     const saved = JSON.parse(localStorage.getItem("radfinder") || "null");
@@ -616,10 +825,12 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
 
   function targetsFor(typ) {
     const c = TYP[typ] || TYP.Trekking;
-    const { reachI } = indices();
+    const { reachI, legI } = indices();
     return {
       rh: state.leg * c.rh,
       ot: state.h * 10 * c.ot * reachI,
+      reach: state.h * 10 * c.reach * reachI,                       // Oberkörper + Arm bestimmen die Streckung
+      stack: state.h * 10 * c.stack * (1 + (legI - 1) * 0.5),       // lange Beine → höherer Sattel → höherer Lenker
       maxUeh: state.leg * 10 + SHOE_MM - c.clear
     };
   }
@@ -628,31 +839,41 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     const c = TYP[bike.typ] || TYP.Trekking;
     const t = targetsFor(bike.typ);
     const tief = bike.form === "Tiefeinsteiger";
+    // Mit Reach und Stack vom Hersteller: diese bestimmen die Sitzposition, nicht das (oft abfallende) Oberrohr.
+    // Das Sitzrohr zählt dann weniger und ein kürzeres Sitzrohr kaum (Sattelstütze bzw. Dropper gleicht aus).
+    const rs = +size.reach > 0 && +size.stack > 0;
     const devH = (size.rh - t.rh) / c.tolH;
-    const devT = (size.ot - t.ot) / 20;
+    const devT = rs ? (size.reach - t.reach) / 15 : (size.ot - t.ot) / 20;
+    const devS = rs ? (size.stack - t.stack) / 25 : 0;
     const clearance = state.leg * 10 + SHOE_MM - size.ueh; // mm
     let soPen = 0;
     if (!tief && clearance < c.clear) soPen = Math.min(50, 18 + (c.clear - clearance) * 1.2);
-    const score = Math.max(0, Math.round(100 - (tief ? 10 : 17) * Math.abs(devH) - 17 * Math.abs(devT) - soPen));
+    const hPen = rs ? (devH < 0 ? 4 : 9) * Math.abs(devH) : (tief ? 10 : 17) * Math.abs(devH);
+    const score = Math.max(0, Math.round(100 - hPen - 17 * Math.abs(devT) - 8 * Math.abs(devS) - soPen));
+    // Hinweise ohne Maßzahlen: nur was der Verkauf wissen bzw. anpassen muss
     const notes = [];
-    const dH = size.rh - t.rh, dT = size.ot - t.ot;
-    if (!tief) {
-      if (clearance < c.clear) notes.push(clearance < 0 ? "Kein Überstand: Oberrohr liegt " + fmt(-clearance / 10) + " cm über dem Schritt" : "Knapper Überstand: nur " + fmt(clearance / 10) + " cm über dem Oberrohr");
-      else notes.push(fmt(clearance / 10) + " cm Überstand über dem Oberrohr");
-    } else notes.push("Tiefer Einstieg, Überstand unkritisch");
-    if (Math.abs(dH) >= 1) notes.push("Rahmen " + fmt(Math.abs(dH)) + " cm " + (dH > 0 ? "höher" : "niedriger") + " als ideal" + (dH < 0 ? " – Sattelstütze weiter ausziehen (Mindesteinstecktiefe beachten)" : ""));
-    else notes.push("Rahmenhöhe trifft das Ideal");
-    if (dT > 12) notes.push("Oberrohr " + Math.round(dT) + " mm länger als ideal – kürzerer Vorbau oder Lenker mit mehr Kröpfung");
-    else if (dT < -12) notes.push("Oberrohr " + Math.round(-dT) + " mm kürzer als ideal – längerer Vorbau möglich");
-    else notes.push("Sattel-Lenker-Abstand passt zur Reichweite");
+    const dH = size.rh - t.rh, dT = rs ? size.reach - t.reach : size.ot - t.ot, dS = rs ? size.stack - t.stack : 0;
+    const stark = (d, grenze) => Math.abs(d) > grenze * 2.5 ? T("deutlich", "clearly") : T("etwas", "slightly");
+    if (!tief && clearance < c.clear) notes.push(clearance < 0
+      ? T("Zu wenig Schrittfreiheit: Das Oberrohr liegt über dem Schritt.", "Not enough standover: the top tube is above the crotch.")
+      : T("Knappe Schrittfreiheit über dem Oberrohr – beim Probesitzen prüfen.", "Tight standover above the top tube – check when test-sitting."));
+    if (dH >= 1 && !rs) notes.push(T(`Rahmen ${stark(dH, 1.5)} höher als ideal.`, `Frame ${stark(dH, 1.5)} taller than ideal.`));
+    else if (dH >= 1.5 && rs) notes.push(T(`Sitzrohr ${stark(dH, 1.5)} länger als ideal – Sattelauszug bzw. Dropper-Hub prüfen.`, `Seat tube ${stark(dH, 1.5)} longer than ideal – check saddle height range or dropper travel.`));
+    else if (dH <= -1 && !rs) notes.push(T("Rahmen etwas niedriger als ideal – Sattelstütze weiter ausziehen (Mindesteinstecktiefe beachten).", "Frame slightly shorter than ideal – extend the seatpost further (observe minimum insertion depth)."));
+    const name = rs ? "Reach" : T("Oberrohr", "Top tube"), g = rs ? 10 : 12;
+    if (dT > g) notes.push(T(`${name} ${stark(dT, g)} länger als ideal – kürzerer Vorbau oder Lenker mit mehr Kröpfung.`, `${name} ${stark(dT, g)} longer than ideal – shorter stem or handlebar with more backsweep.`));
+    else if (dT < -g) notes.push(T(`${name} ${stark(dT, g)} kürzer als ideal – längerer Vorbau möglich.`, `${name} ${stark(dT, g)} shorter than ideal – longer stem possible.`));
+    if (dS > 20) notes.push(T(`Lenker sitzt ${stark(dS, 20)} hoch (Stack) – Spacer unter dem Vorbau entfernen.`, `Handlebar sits ${stark(dS, 20)} high (stack) – remove spacers below the stem.`));
+    else if (dS < -20) notes.push(T(`Lenker sitzt ${stark(dS, 20)} tief (Stack) – Spacer, Riser-Lenker oder steilerer Vorbau.`, `Handlebar sits ${stark(dS, 20)} low (stack) – spacers, riser bar or steeper stem.`));
+    if (!notes.length) notes.push(T("Passt ohne Anpassungen.", "Fits without adjustments."));
     return { size, score, level: level(score), clearance, notes };
   }
 
   function level(s) {
-    if (s >= 75) return { n: 1, txt: "Passt sehr gut" };
-    if (s >= 55) return { n: 2, txt: "Passt gut" };
-    if (s >= 35) return { n: 3, txt: "Passt bedingt" };
-    return { n: 4, txt: "Passt nicht" };
+    if (s >= 75) return { n: 1, txt: T("Passt sehr gut", "Very good fit") };
+    if (s >= 55) return { n: 2, txt: T("Passt gut", "Good fit") };
+    if (s >= 35) return { n: 3, txt: T("Passt bedingt", "Limited fit") };
+    return { n: 4, txt: T("Passt nicht", "Does not fit") };
   }
 
   function evaluate(bike) {
@@ -665,10 +886,15 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
 
   /* ======================= Hilfen ======================= */
   const $ = (s, r = document) => r.querySelector(s);
-  const fmt = (n, d = 1) => Number(n).toLocaleString("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: d });
+  const fmt = (n, d = 1) => Number(n).toLocaleString(LOC(), { minimumFractionDigits: 0, maximumFractionDigits: d });
   const pct = x => { const p = Math.round((x - 1) * 100); return (p > 0 ? "+" : p < 0 ? "−" : "±") + Math.abs(p) + " %"; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const sizeLabel = s => (String(s.label) === String(s.rh) ? "RH " + s.rh + " cm" : "Größe " + esc(s.label) + " · RH " + s.rh + " cm");
+  // Größe so, wie sie im Shop heißt: „55 cm“ bei Zentimetern, sonst „Größe M“ / „Größe R3“
+  const groesseName = l => (/^\d{2}([.,]\d)?$/.test(String(l)) ? fmt(+String(l).replace(",", ".")) + " cm" : T("Größe ", "Size ") + esc(l));
+  const groesseKurz = l => (/^\d{2}([.,]\d)?$/.test(String(l)) ? fmt(+String(l).replace(",", ".")) + " cm" : esc(l));
+  // weitere Größen, die ebenfalls (gut) passen
+  const auchPassend = (ev, f) => ev.fits.filter(x => x !== f && x.score >= 55).sort((a, b) => b.score - a.score).map(x => groesseKurz(x.size.label));
+  const sizeLabel = s => (String(s.label) === String(s.rh) ? T("RH ", "Frame ") + fmt(s.rh) + " cm" : T("Größe ", "Size ") + esc(s.label) + T(" · RH ", " · frame ") + fmt(s.rh) + " cm");
 
   /* ======================= Vitruv-Figur ======================= */
   // Einheiten: Körpergröße = 1, Scheitel y=0, Boden y=1
@@ -876,7 +1102,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     </style>`;
     if (!mini) {
       // Durchschnittsgrößen Erwachsener in Deutschland (Destatis, Mikrozensus 2017)
-      [["Ø Mann", 180], ["Ø Frau", 166]].forEach(([n, c]) => {
+      [[T("Ø Mann", "Ø men"), 180], [T("Ø Frau", "Ø women"), 166]].forEach(([n, c]) => {
         const y = f4(1 - c / REF_H);
         s += `<line class="ref" x1="-0.66" y1="${y}" x2="0.79" y2="${y}"/><text class="refl" x="0.79" y="${f4(y - 0.012)}" text-anchor="end">${n} ${c} cm</text>`;
       });
@@ -917,17 +1143,17 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
       // Größe ganz links
       const top = Y(0), gx = -0.72;
       s += `<line class="lead" x1="${gx + 0.02}" y1="${top}" x2="${X(-0.05)}" y2="${top}"/>`;
-      s += vDim(gx, top, 1, "Größe", state.h);
+      s += vDim(gx, top, 1, T("Größe", "Height"), state.h);
       // Schritt ganz rechts
       const sx = 0.72, cy = Y(p.crotch);
       s += `<line class="lead" x1="${X(0.1)}" y1="${cy}" x2="${sx - 0.02}" y2="${cy}"/>`;
-      s += vDim(sx, cy, 1, "Schritt", state.leg);
+      s += vDim(sx, cy, 1, T("Schritt", "Inseam"), state.leg);
       // Arm oben, über dem Kreis
       const ay = Math.max(-0.27, Y(NAVEL.y - R) - 0.068), ax1 = X(SH_X), ax2 = X(SH_X + p.armF), shY = Y(SH_Y);
       s += `<line class="lead" x1="${ax1}" y1="${ay + 0.02}" x2="${ax1}" y2="${shY - 0.03}"/><line class="lead" x1="${ax2}" y1="${ay + 0.02}" x2="${ax2}" y2="${shY - 0.025}"/>`;
       s += hDim(ax1, ax2, ay, "Arm", state.arm);
       const span = 2 * state.arm + AVG.shoulder * state.h;
-      s += `<text class="lbl" x="0" y="1.06" text-anchor="middle">Spannweite ca. ${fmt(span, 0)} cm · Verhältnis zur Größe ${fmt(span / state.h, 2)}</text>`;
+      s += `<text class="lbl" x="0" y="1.06" text-anchor="middle">${T("Spannweite ca.", "Arm span approx.")} ${fmt(span, 0)} cm · ${T("Verhältnis zur Größe", "ratio to height")} ${fmt(span / state.h, 2)}</text>`;
     }
     return s;
   }
@@ -972,7 +1198,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
 
   function devKlasse(x) { return Math.abs(x - 1) < 0.015 ? "zero" : x > 1 ? "plus" : "minus"; }
   function devSpan(el, x) {
-    el.textContent = pct(x) + " zum Ø";
+    el.textContent = pct(x) + T(" zum Ø", " vs. Ø");
     el.className = "dev " + (Math.abs(x - 1) < 0.015 ? "zero" : x > 1 ? "plus" : "minus");
   }
 
@@ -989,18 +1215,19 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     const { legI, armI, torsoI, reachI } = indices();
     const parts = [];
     const word = (x, hi, lo) => (x > 1.03 ? hi : x < 0.97 ? lo : null);
-    const l = word(legI, "lange Beine", "kurze Beine");
-    const t = word(torsoI, "einen langen Oberkörper", "einen kurzen Oberkörper");
-    const a = word(armI, "lange Arme", "kurze Arme");
+    const l = word(legI, T("lange Beine", "long legs"), T("kurze Beine", "short legs"));
+    const t = word(torsoI, T("einen langen Oberkörper", "a long upper body"), T("einen kurzen Oberkörper", "a short upper body"));
+    const a = word(armI, T("lange Arme", "long arms"), T("kurze Arme", "short arms"));
     [l, t, a].forEach(x => x && parts.push(x));
-    let s = parts.length ? "Auffällig: " + parts.join(", ").replace(/, ([^,]*)$/, " und $1") + ". " : "Die Proportionen liegen nahe am Durchschnitt. ";
-    if (legI > 1.03 && reachI < 0.99) s += "Empfehlung: eher höherer Rahmen mit kurzem Oberrohr, also eine aufrechte, kompakte Geometrie.";
-    else if (legI < 0.97 && reachI > 1.01) s += "Empfehlung: eher niedriger Rahmen mit langem Oberrohr; auf ausreichenden Überstand achten.";
-    else if (reachI > 1.03) s += "Empfehlung: längeres Oberrohr bzw. mehr Abstand zwischen Sattel und Lenker.";
-    else if (reachI < 0.97) s += "Empfehlung: kürzeres Oberrohr bzw. weniger Abstand zwischen Sattel und Lenker.";
-    else if (legI > 1.03) s += "Empfehlung: Rahmenhöhe eher am oberen Ende der Größenempfehlung.";
-    else if (legI < 0.97) s += "Empfehlung: Rahmenhöhe eher am unteren Ende, auf Überstand achten.";
-    else s += "Standardgrößen nach Körpergröße passen in der Regel gut.";
+    let s = parts.length ? T("Auffällig: ", "Notable: ") + parts.join(", ").replace(/, ([^,]*)$/, T(" und $1", " and $1")) + ". " : T("Die Proportionen liegen nahe am Durchschnitt. ", "The proportions are close to average. ");
+    const E = T("Empfehlung: ", "Recommendation: ");
+    if (legI > 1.03 && reachI < 0.99) s += E + T("eher höherer Rahmen mit kurzem Oberrohr, also eine aufrechte, kompakte Geometrie.", "rather a taller frame with a short top tube, i.e. an upright, compact geometry.");
+    else if (legI < 0.97 && reachI > 1.01) s += E + T("eher niedriger Rahmen mit langem Oberrohr; auf ausreichenden Überstand achten.", "rather a lower frame with a long top tube; make sure there is enough standover clearance.");
+    else if (reachI > 1.03) s += E + T("längeres Oberrohr bzw. mehr Abstand zwischen Sattel und Lenker.", "longer top tube or more distance between saddle and handlebar.");
+    else if (reachI < 0.97) s += E + T("kürzeres Oberrohr bzw. weniger Abstand zwischen Sattel und Lenker.", "shorter top tube or less distance between saddle and handlebar.");
+    else if (legI > 1.03) s += E + T("Rahmenhöhe eher am oberen Ende der Größenempfehlung.", "frame size towards the upper end of the size recommendation.");
+    else if (legI < 0.97) s += E + T("Rahmenhöhe eher am unteren Ende, auf Überstand achten.", "frame size towards the lower end, watch the standover clearance.");
+    else s += T("Standardgrößen nach Körpergröße passen in der Regel gut.", "Standard sizes by height usually fit well.");
     return s;
   }
 
@@ -1012,10 +1239,10 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     $("#arm-auto").hidden = state.armSet;
     $("#vitruv").innerHTML = vitruvSVG(false);
     $("#traits").innerHTML =
-      trait("Beinlänge", fmt(state.leg) + " cm, Ø " + fmt(AVG.leg * state.h) + " cm", legI, "bestimmt die Rahmenhöhe") +
-      trait("Armlänge", fmt(state.arm) + " cm, Ø " + fmt(AVG.arm * state.h) + " cm", armI) +
-      trait("Oberkörper", fmt(state.h - state.leg) + " cm, Ø " + fmt(AVG.torso * state.h) + " cm", torsoI) +
-      trait("Reichweite", "Oberkörper + Arm", reachI, "bestimmt die Oberrohrlänge") +
+      trait(T("Beinlänge", "Leg length"), fmt(state.leg) + " cm, Ø " + fmt(AVG.leg * state.h) + " cm", legI, T("bestimmt die Rahmenhöhe", "determines the frame size")) +
+      trait(T("Armlänge", "Arm length"), fmt(state.arm) + " cm, Ø " + fmt(AVG.arm * state.h) + " cm", armI) +
+      trait(T("Oberkörper", "Upper body"), fmt(state.h - state.leg) + " cm, Ø " + fmt(AVG.torso * state.h) + " cm", torsoI) +
+      trait(T("Reichweite", "Reach"), T("Oberkörper + Arm", "upper body + arm"), reachI, T("bestimmt die Oberrohrlänge", "determines the top tube length")) +
       `<p class="summary-text">${describe()}</p>`;
   }
 
@@ -1040,7 +1267,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
 
   function buildChips(id, list, set, kind) {
     const box = $("#" + id);
-    box.innerHTML = list.map(v => `<button type="button" class="chip" aria-pressed="false" data-v="${v}">${chipIcon(kind, v)}${v}</button>`).join("");
+    box.innerHTML = list.map(v => `<button type="button" class="chip" aria-pressed="false" data-v="${v}">${chipIcon(kind, v)}<span class="chip-t">${wert(v)}</span></button>`).join("");
     box.addEventListener("click", e => {
       const b = e.target.closest(".chip"); if (!b) return;
       const v = b.dataset.v;
@@ -1078,57 +1305,63 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
 
   function imgHTML(bike) {
     const ok = typeof bike.bild === "string" && (/^https:\/\//.test(bike.bild) || /^[\w./-]+$/.test(bike.bild));
+    if (ok && bike.ausShop) return bikeSVG(bike) + `<img class="shopbild" src="${esc(bike.bild)}" alt="${esc(bike.name)}" loading="lazy" onerror="this.remove()">`;   // offline: Grafik bleibt sichtbar
     return ok ? `<img src="${esc(bike.bild)}" alt="${esc(bike.name)}" loading="lazy">` : bikeSVG(bike);
   }
 
   function stockBadge(f, bike) {
     const lz = f.size.lieferzeit || bike.lieferzeit;
-    return f.size.lager > 0 ? `<span class="badge stock-in stock">${f.size.ohneAnzahl ? "lagernd" : f.size.lager + "× lagernd"}</span>` : `<span class="badge stock-order stock">bestellbar${lz ? " · " + esc(lz) : ""}</span>`;
+    return f.size.lager > 0 ? `<span class="badge stock-in stock">${f.size.ohneAnzahl ? T("lagernd", "in stock") : f.size.lager + T("× lagernd", "× in stock")}</span>` : `<span class="badge stock-order stock">${T("bestellbar", "orderable")}${lz ? " · " + esc(lzText(lz)) : ""}</span>`;
   }
 
   function tile(ev, f) {
     const b = ev.bike;
-    return `<button class="tile" type="button" data-id="${esc(b.id)}" data-size="${esc(f.size.label)}">
-      <div class="tile-img">${imgHTML(b)}${stockBadge(f, b)}</div>
+    const einzel = b.einzelstueck && f.size.lager > 0;
+    return `<button class="tile${einzel ? " ist-einzel" : ""}" type="button" data-id="${esc(b.id)}" data-size="${esc(f.size.label)}">
+      <div class="tile-img">${imgHTML(b)}${stockBadge(f, b)}${einzel ? `<span class="badge einzel">${T("Einzelstück", "Unique bike")}</span>` : ""}</div>
       <div class="tile-body">
         <div class="tile-name">${esc(b.name)}</div>
-        <div class="tile-meta">${b.ebike ? `<span class="e-flag"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M8.5 1 L1.5 10 H6.5 L5.5 17 L12.5 8 H7.5 Z" fill="currentColor"/></svg>E-Bike</span> · ` : ""}${esc(b.typ)} · ${esc(b.form)} · ${esc(b.schaltung)}</div>
-        <div class="tile-size"><b class="num">${sizeLabel(f.size)}</b><span class="badge fit-${f.level.n}">${f.level.txt}</span></div>
+        <div class="tile-meta">${b.ebike ? `<span class="e-flag"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M8.5 1 L1.5 10 H6.5 L5.5 17 L12.5 8 H7.5 Z" fill="currentColor"/></svg>E-Bike</span> · ` : ""}${esc(b.typ)} · ${esc(wert(b.form))} · ${esc(wert(b.schaltung))}</div>
+        <div class="tile-size"><b class="num">${groesseName(f.size.label)}${(a => a.length ? ` <span class="tile-auch">· ${T("auch", "also")} ${a.join(", ")}</span>` : "")(auchPassend(ev, f))}</b><span class="badge fit-${f.level.n}">${f.level.txt}</span></div>
       </div>
     </button>`;
   }
 
   function filtered() {
-    return BIKES.filter(b => (!state.typen.size || state.typen.has(b.typ)) && !!b.ebike === state.ebike && (!state.formen.size || state.formen.has(b.form)) && (!state.schaltungen.size || state.schaltungen.has(b.schaltung)));
+    return BIKES.filter(b => (!state.typen.size || state.typen.has(b.typ)) && !!b.ebike === state.ebike && (!state.formen.size || state.formen.has(b.form)) && (!state.schaltungen.size || state.schaltungen.has(b.schaltung)) && (!state.nurEinzel || b.einzelstueck));
   }
 
   function renderResults() {
     const list = filtered().map(evaluate);
-    const stock = list.filter(e => e.bestStock && e.bestStock.score >= 35).sort((a, b) => b.bestStock.score - a.bestStock.score);
+    // Sortierung: zuerst nach Passungsstufe, innerhalb der Stufe Einzelstücke vorn, dann nach Punkten
+    const rang = (e, f) => f.level.n * 1000 - (e.bike.einzelstueck ? 500 : 0) - f.score;
+    const stock = list.filter(e => e.bestStock && e.bestStock.score >= 35).sort((a, b) => rang(a, a.bestStock) - rang(b, b.bestStock));
     const stockIds = new Set(stock.filter(e => e.bestStock.size === e.best.size || e.bestStock.score >= e.best.score - 5).map(e => e.bike.id));
     // Portfolio: Modelle, deren beste Größe passt, aber nicht (in dieser Größe) lagernd ist
     const portfolio = list.filter(e => e.best.score >= 55 && e.best.size.lager === 0 && !stockIds.has(e.bike.id)).sort((a, b) => b.best.score - a.best.score);
 
-    const filt = [...state.typen, state.ebike ? "nur E-Bikes" : "ohne Motor", ...state.formen, ...state.schaltungen];
-    $("#res-sub").textContent = "Filter: " + filt.join(", ") + " · " + BIKES.length + " Modelle im Sortiment · " + quelleText();
+    const filt = [...state.typen, state.ebike ? T("nur E-Bikes", "e-bikes only") : T("ohne Motor", "without motor"), ...[...state.formen, ...state.schaltungen].map(wert), ...(state.nurEinzel ? [T("nur Einzelstücke", "unique bikes only")] : [])];
+    const einzel = stock.filter(e => e.bike.einzelstueck).length;
+    $("#res-sub").textContent = "Filter: " + filt.join(", ") + (einzel ? " · " + einzel + T(einzel === 1 ? " Einzelstück passt" : " Einzelstücke passen", einzel === 1 ? " unique bike fits" : " unique bikes fit") : "") +
+      " · " + BIKES.length + T(" Modelle im Sortiment · ", " models in the range · ") + quelleText();
 
     const gs = $("#grid-stock");
     if (stock.length) {
-      $("#res-title").textContent = stock.length + (stock.length === 1 ? " Rad lagernd und passend" : " Räder lagernd und passend");
+      $("#res-title").textContent = stock.length + (stock.length === 1 ? T(" Rad lagernd und passend", " bike in stock and fitting") : T(" Räder lagernd und passend", " bikes in stock and fitting"));
       gs.innerHTML = stock.map(e => tile(e, e.bestStock)).join("");
     } else {
-      $("#res-title").textContent = "Kein passendes Rad auf Lager";
-      gs.innerHTML = `<div class="empty"><b>Im Lager ist mit dieser Auswahl nichts in passender Größe.</b><br>${portfolio.length ? "Unten stehen passende Räder aus dem Portfolio, die bestellt werden können." : "Auch im Portfolio passt mit dieser Auswahl nichts. Kategorie, E-Bike, Rahmenform oder Schaltungsart lockern."}</div>`;
+      $("#res-title").textContent = T("Kein passendes Rad auf Lager", "No fitting bike in stock");
+      gs.innerHTML = `<div class="empty"><b>${T("Im Lager ist mit dieser Auswahl nichts in passender Größe.", "Nothing in stock in a fitting size for this selection.")}</b><br>${portfolio.length ? T("Unten stehen passende Räder aus dem Portfolio, die bestellt werden können.", "Below are fitting bikes from the portfolio that can be ordered.") : T("Auch im Portfolio passt mit dieser Auswahl nichts. Kategorie, E-Bike, Rahmenform oder Schaltungsart lockern.", "Nothing in the portfolio fits this selection either. Relax category, e-bike, frame style or gear type.")}</div>`;
     }
 
     const pb = $("#portfolio-block");
     const show = !stock.length || state.showPortfolio;
     if (!portfolio.length) { pb.innerHTML = ""; return; }
     if (show) {
-      pb.innerHTML = `<div class="results-head section-gap"><h2>Aus dem Portfolio bestellbar</h2><p>${portfolio.length} ${portfolio.length === 1 ? "Modell" : "Modelle"} in passender Größe, derzeit nicht lagernd</p></div>
+      pb.innerHTML = `<div class="results-head section-gap"><h2>${T("Aus dem Portfolio bestellbar", "Orderable from the portfolio")}</h2><p>${portfolio.length} ${portfolio.length === 1 ? T("Modell", "model") : T("Modelle", "models")} ${T("in passender Größe, derzeit nicht lagernd", "in a fitting size, currently not in stock")}</p></div>
         <div class="grid">${portfolio.map(e => tile(e, e.best)).join("")}</div>`;
     } else {
-      pb.innerHTML = `<button type="button" class="btn btn-ghost more" id="show-pf">Auch ${portfolio.length} bestellbare ${portfolio.length === 1 ? "Modell" : "Modelle"} aus dem Portfolio zeigen</button>`;
+      pb.innerHTML = `<button type="button" class="btn btn-ghost more" id="show-pf">${T(`Auch ${portfolio.length} bestellbare ${portfolio.length === 1 ? "Modell" : "Modelle"} aus dem Portfolio zeigen`, `Also show ${portfolio.length} orderable ${portfolio.length === 1 ? "model" : "models"} from the portfolio`)}</button>`;
       $("#show-pf").addEventListener("click", () => { state.showPortfolio = true; renderResults(); });
     }
   }
@@ -1137,58 +1370,66 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     $("#mini").innerHTML = vitruvSVG(true);
     const { legI, armI, reachI } = indices();
     $("#cust-dl").innerHTML = `
-      <dt>Größe</dt><dd>${fmt(state.h)} cm</dd>
-      <dt>Schritt</dt><dd>${fmt(state.leg)} cm <span class="dev ${devKlasse(legI)}">${pct(legI)}</span></dd>
+      <dt>${T("Größe", "Height")}</dt><dd>${fmt(state.h)} cm</dd>
+      <dt>${T("Schritt", "Inseam")}</dt><dd>${fmt(state.leg)} cm <span class="dev ${devKlasse(legI)}">${pct(legI)}</span></dd>
       <dt>Arm</dt><dd>${fmt(state.arm)} cm <span class="dev ${devKlasse(armI)}">${pct(armI)}</span></dd>
-      <dt>Reichweite</dt><dd><span class="dev ${devKlasse(reachI)}">${pct(reachI)}</span></dd>`;
-    const rows = Object.keys(TYP).map(t => { const x = targetsFor(t); return `<tr><td>${t}</td><td>${fmt(x.rh)}</td><td>${Math.round(x.ot)}</td></tr>`; }).join("");
-    $("#targets").innerHTML = `<thead><tr><th>Typ</th><th>RH cm</th><th>OR mm</th></tr></thead><tbody>${rows}</tbody>`;
-    $("#targets-note").textContent = "RH = Rahmenhöhe, OR = Oberrohr. Max. Überstandshöhe des Rahmens: " + fmt((state.leg * 10 + SHOE_MM - 20) / 10) + " cm (MTB " + fmt((state.leg * 10 + SHOE_MM - 50) / 10) + " cm).";
+      <dt>${T("Reichweite", "Reach")}</dt><dd><span class="dev ${devKlasse(reachI)}">${pct(reachI)}</span></dd>`;
+    const rows = Object.keys(TYP).map(t => { const x = targetsFor(t); return `<tr><td>${t}</td><td>${fmt(x.rh)}</td><td>${Math.round(x.ot)}</td><td>${Math.round(x.reach)}</td><td>${Math.round(x.stack)}</td></tr>`; }).join("");
+    $("#targets").innerHTML = `<thead><tr><th>${T("Typ", "Type")}</th><th>${T("RH", "FS")} cm</th><th>${T("OR", "TT")} mm</th><th>Reach</th><th>Stack</th></tr></thead><tbody>${rows}</tbody>`;
+    $("#targets-note").textContent = T("RH = Rahmenhöhe, OR = Oberrohr, Reach und Stack in mm (zählen statt Oberrohr, wenn der Hersteller sie angibt). Max. Überstandshöhe des Rahmens: ", "FS = frame size, TT = top tube, reach and stack in mm (used instead of top tube when the manufacturer lists them). Max. standover height of the frame: ") + fmt((state.leg * 10 + SHOE_MM - 20) / 10) + " cm (Gravel, MTB " + fmt((state.leg * 10 + SHOE_MM - 25) / 10) + " cm).";
     renderResults();
   }
 
   /* ======================= Detailansicht ======================= */
   const dlg = $("#detail");
+  let offenesDetail = null;
   function openDetail(id, sizeLabelStr) {
+    offenesDetail = [id, sizeLabelStr];
     const bike = BIKES.find(b => b.id === id); if (!bike) return;
     const ev = evaluate(bike);
     const f = ev.fits.find(x => String(x.size.label) === sizeLabelStr) || ev.best;
-    const t = targetsFor(bike.typ);
-    const rows = ev.fits.map(x => `<tr class="${x === f ? "best" : ""}">
-        <td>${esc(x.size.label)}</td><td>${x.size.rh} cm</td><td>${x.size.ot} mm</td><td>${x.size.ueh} mm</td>
-        <td>${bike.form === "Tiefeinsteiger" ? "–" : fmt(x.clearance / 10) + " cm"}</td>
-        <td>${x.size.lager > 0 ? (x.size.ohneAnzahl ? "auf Lager" : x.size.lager + " Stk.") : "bestellbar"}</td>
-        <td><span class="badge fit-${x.level.n}">${x.level.txt}</span></td></tr>`).join("");
-    const comps = (bike.komponenten || []).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+    const mitRS = bike.groessen.some(g => +g.reach > 0 && +g.stack > 0);
+    const tief = bike.form === "Tiefeinsteiger";
+    const lagerText = x => x.size.lager > 0 ? (x.size.ohneAnzahl ? T("auf Lager", "in stock") : x.size.lager + T(" auf Lager", " in stock")) : T("bestellbar", "orderable");
+    const passend = ev.fits.filter(x => x.level.n <= 3);
+    const nicht = ev.fits.filter(x => x.level.n > 3);
+    const kurzLevel = n => [, T("passt sehr gut", "very good fit"), T("passt gut", "good fit"), T("passt bedingt", "limited fit")][n];
+    const groessen = passend.map(x => `<div class="gr l${x.level.n}${x === f ? " empf" : ""}"><b>${groesseKurz(x.size.label)}</b><small>${kurzLevel(x.level.n)}</small><small>${lagerText(x)}</small></div>`).join("");
+    // Worauf die Empfehlung beruht
+    const masse = T(`Körpergröße ${fmt(state.h)} cm, Schrittlänge ${fmt(state.leg)} cm, Armlänge ${fmt(state.arm)} cm`, `height ${fmt(state.h)} cm, inseam ${fmt(state.leg)} cm, arm length ${fmt(state.arm)} cm`);
+    const rahmen = mitRS
+      ? T(`Sitzrohrlänge, Reach, Stack${tief ? "" : " und Überstandshöhe"}`, `seat tube length, reach, stack${tief ? "" : " and standover height"}`)
+      : T(`Sitzrohrlänge, Oberrohrlänge${tief ? "" : " und Überstandshöhe"}`, `seat tube length, top tube length${tief ? "" : " and standover height"}`);
+    const grundlage = bike.geschaetzt
+      ? T(`<b>Grundlage:</b> ${masse}. Für dieses Modell ist keine Herstellergeometrie hinterlegt – ${rahmen} sind aus der Rahmengröße geschätzt. Probefahrt bzw. Herstellertabelle zur Kontrolle.`,
+          `<b>Based on:</b> ${masse}. No manufacturer geometry is on file for this model – ${rahmen} are estimated from the frame size. Confirm with a test ride or the manufacturer's table.`)
+      : T(`<b>Grundlage:</b> ${masse} – verglichen mit der Herstellergeometrie des Rahmens: ${rahmen}${mitRS ? ". Reach und Stack zählen statt der Oberrohrlänge, weil sie die Sitzposition auch bei abfallendem Oberrohr genau beschreiben" : ""}.`,
+          `<b>Based on:</b> ${masse} – compared with the manufacturer's frame geometry: ${rahmen}${mitRS ? ". Reach and stack are used instead of the top tube because they describe the riding position accurately even with a sloping top tube" : ""}.`);
+    const comps = (bike.komponenten || []).map(([k, v]) => `<div><dt>${esc(wert(k))}</dt><dd>${esc(v)}</dd></div>`).join("");
     dlg.innerHTML = `
       <div class="d-head">
         <div class="d-img">${imgHTML(bike)}</div>
         <div class="d-title">
           <h2 id="d-name">${esc(bike.name)}</h2>
-          <div class="d-tags">${bike.ebike ? `<span class="tag e-flag"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M8.5 1 L1.5 10 H6.5 L5.5 17 L12.5 8 H7.5 Z" fill="currentColor"/></svg>E-Bike</span>` : ""}<span class="tag">${esc(bike.typ)}</span><span class="tag">${esc(bike.form)}</span><span class="tag">${esc(bike.schaltung)}</span></div>
+          <div class="d-tags">${bike.ebike ? `<span class="tag e-flag"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M8.5 1 L1.5 10 H6.5 L5.5 17 L12.5 8 H7.5 Z" fill="currentColor"/></svg>E-Bike</span>` : ""}<span class="tag">${esc(bike.typ)}</span><span class="tag">${esc(wert(bike.form))}</span><span class="tag">${esc(wert(bike.schaltung))}</span>${bike.einzelstueck ? `<span class="badge einzel einzel-inline">${T("Einzelstück", "Unique bike")}</span>` : ""}</div>
           <div class="d-reco">
-            <div class="d-reco-top"><b class="num">Empfohlen: ${sizeLabel(f.size)}</b>${stockBadge(f, bike)}</div>
-            <div style="margin-top:6px"><span class="badge fit-${f.level.n}">${f.level.txt} · ${f.score} / 100</span></div>
-            <ul>${f.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+            <div class="d-reco-top"><b class="num gross">${T("Empfohlen", "Recommended")}: ${groesseName(f.size.label)}</b><span><span class="badge fit-${f.level.n}">${f.level.txt}</span> ${stockBadge(f, bike).replace(" stock\"", "\"")}</span></div>
+            ${passend.length ? `<div class="gr-titel">${T("Passende Rahmengrößen", "Fitting frame sizes")}</div><div class="gr-liste">${groessen}</div>` : ""}
+            ${nicht.length ? `<p class="gr-nicht">${T("Passt nicht", "Does not fit")}: ${nicht.map(x => groesseKurz(x.size.label)).join(", ")}</p>` : ""}
+            <p class="grundlage">${grundlage}</p>
           </div>
         </div>
-        <button class="close" type="button" aria-label="Schließen">×</button>
+        <button class="close" type="button" aria-label="${T("Schließen", "Close")}">×</button>
       </div>
-      <div class="d-body">
+      <div class="d-body d-body-eins">
         <div>
-          <h3>Größen und Passung</h3>
-          <div class="tbl-wrap"><table class="geo">
-            <thead><tr><th>Größe</th><th>Rahmenhöhe</th><th>Oberrohr</th><th>Überstandshöhe</th><th>Überstand</th><th>Bestand</th><th>Passung</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table></div>
-          <p class="targets-note">Ideal für diese Person: Rahmenhöhe ${fmt(t.rh)} cm, Oberrohr ${Math.round(t.ot)} mm${bike.form === "Tiefeinsteiger" ? "" : ", Überstandshöhe höchstens " + fmt(t.maxUeh / 10) + " cm"}.</p>
-        </div>
-        <div>
-          <h3>Ausstattung</h3>
-          <dl class="comp">${comps}</dl>
+          <h3>${T("Ausstattung", "Specification")}</h3>
+          ${comps ? `<dl class="comp">${comps}</dl>` : `<p class="targets-note">${T("Die Ausstattung steht im Online-Shop.", "The specification is listed in the online shop.")}</p>`}
+          ${/^https:\/\//.test(bike.link || "") ? `<a class="shop-link" href="${esc(bike.link)}" target="_blank" rel="noopener">${T("Im Shop ansehen", "View in the shop")} ↗</a>` : ""}
         </div>
       </div>`;
     dlg.querySelector(".close").addEventListener("click", () => dlg.close());
+    if (dlg.open) return;
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
   }
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
@@ -1207,20 +1448,89 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     if (n === 2) renderStep2(); else renderStep1();
     try { if (location.hash !== "#schritt-" + n) history.replaceState(null, "", "#schritt-" + n); } catch (e) {}
     window.scrollTo({ top: 0 });
+    passeAn();
   }
   document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => go(+b.dataset.step)));
   document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => go(+b.dataset.goto)));
   window.addEventListener("hashchange", () => { const m = location.hash.match(/schritt-(\d)/); if (m && +m[1] !== state.step) go(+m[1]); });
 
+
+  /* ======================= Testprogramm (Beta) ======================= */
+  if (DESKTOP && DESKTOP.beta) { $("#beta-tag").hidden = false; document.title = "PedalwErgonomie Beta"; }
+
+  /* ======================= Sprachwechsel ======================= */
+  function setzeSprache(neu) {
+    sprache = neu === "en" ? "en" : "de";
+    wendeSpracheAn();
+    document.querySelectorAll(".chip").forEach(b => { const t = b.querySelector(".chip-t"); if (t) t.textContent = wert(b.dataset.v); });
+    $("#ebike-state").textContent = state.ebike ? T("Ja", "Yes") : T("Nein", "No");
+    const y = scrollY;
+    if (state.step === 2) renderStep2(); else renderStep1();
+    passeAn();
+    window.scrollTo(0, y);
+    if (dlg.open && offenesDetail) openDetail(...offenesDetail);
+    fussNeu(); zeigeLagerFuss();
+    if ($("#lager-dlg").open) lgSchluesselInfo();
+  }
+  wendeSpracheAn();
+  if (window.pwDesign && typeof window.pwDesign.sprache === "function") window.pwDesign.sprache(setzeSprache);
+
+  /* ======================= Darstellung (nur Windows-Programm) ======================= */
+  // Startet immer dunkel; Ansicht → Hell/Dunkel im Programmmenü schaltet um.
+  if (DESKTOP) {
+    const setze = art => { document.documentElement.dataset.theme = art === "light" ? "light" : "dark"; };
+    setze(DESKTOP.design || "dark");
+    if (window.pwDesign && typeof window.pwDesign.beobachte === "function") window.pwDesign.beobachte(setze);
+  }
+
+  /* ======================= An die Fenstergröße anpassen ======================= */
+  // Auf Desktop-Fenstern (ab 1000 × 520 px) wird die ganze Seite per CSS-zoom so skaliert, dass
+  // Schritt 1 komplett ohne Scrollen sichtbar ist – auf kleinen Bildschirmen verkleinert, auf großen
+  // vergrößert. Die Seite bleibt dabei mindestens 1100 px breit gelayoutet. Schritt 2 übernimmt den
+  // Maßstab von Schritt 1, damit beim Wechsel nichts springt; lange Ergebnislisten scrollen dort.
+  const FIT = { minBreite: 1000, minHoehe: 520, layoutBreite: 1100, min: 0.55, max: 1.6 };
+  function passeAn() {
+    const b = document.body;
+    if (innerWidth < FIT.minBreite || innerHeight < FIT.minHoehe) { b.style.zoom = ""; b.style.removeProperty("--z"); b.classList.remove("passend"); return; }
+    b.classList.add("passend");
+    if (state.step !== 1) return;
+    const ziel = $("#step1 .s1");
+    const obergrenze = Math.min(FIT.max, innerWidth / FIT.layoutBreite);
+    let f = Math.min(parseFloat(b.style.zoom) || 1, obergrenze);
+    const y0 = scrollY; window.scrollTo(0, 0);
+    for (let i = 0; i < 6; i++) {
+      b.style.zoom = f.toFixed(4);
+      const abstand = parseFloat(getComputedStyle($("main")).paddingBottom) + parseFloat(getComputedStyle(b).paddingBottom);
+      const unten = ziel.getBoundingClientRect().bottom + abstand * f + 2;
+      const neu = Math.max(FIT.min, Math.min(obergrenze, f * innerHeight / unten));
+      if (Math.abs(neu - f) < 0.002) break;
+      f = neu;
+    }
+    b.style.zoom = (Math.floor(f * 1000) / 1000).toString();
+    b.style.setProperty("--z", b.style.zoom);
+    b.style.setProperty("--fuss-h", $("#fuss").hidden ? "0px" : "44px");
+    window.scrollTo(0, y0);
+  }
+  let fitRahmen = 0;
+  window.addEventListener("resize", () => { cancelAnimationFrame(fitRahmen); fitRahmen = requestAnimationFrame(passeAn); });
+  passeAn();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(passeAn);
+
   buildChips("chips-typ", KATEGORIEN, state.typen, "typ");
   buildChips("chips-form", FORMEN, state.formen, "form");
   $("#ebike").addEventListener("change", e => {
     state.ebike = e.target.checked;
-    $("#ebike-state").textContent = state.ebike ? "Ja" : "Nein";
+    $("#ebike-state").textContent = state.ebike ? T("Ja", "Yes") : T("Nein", "No");
     state.showPortfolio = false;
     renderResults();
   });
   buildChips("chips-schaltung", SCHALTUNGEN, state.schaltungen, "schaltung");
+  $("#nur-einzel").addEventListener("click", e => {
+    state.nurEinzel = !state.nurEinzel;
+    e.currentTarget.setAttribute("aria-pressed", state.nurEinzel);
+    state.showPortfolio = false;
+    renderResults();
+  });
   syncInputs();
   const m = location.hash.match(/schritt-(\d)/);
   go(m && m[1] === "2" ? 2 : 1);
@@ -1233,33 +1543,38 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     if (!DESKTOP || !upd || typeof upd.beobachte !== "function") return;
     const fuss = $("#fuss"), box = $("#fuss-upd");
     fuss.hidden = false; document.body.classList.add("mit-fuss");
-    $("#fuss-ver").textContent = "PedalwErgonomie " + (DESKTOP.version || "") + (DESKTOP.portabel ? " · portabel" : "");
-    const mb = b => (b / 1048576).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-    let ausblenden = null;
-    upd.beobachte(d => {
-      clearTimeout(ausblenden); box.classList.remove("weg");
+    const ver = () => { $("#fuss-ver").textContent = "PedalwErgonomie " + String(DESKTOP.version || "").replace(/-beta\.(\d+)$/, " Beta $1") + (DESKTOP.portabel ? T(" · portabel", " · portable") : ""); };
+    ver();
+    const mb = b => (b / 1048576).toLocaleString(LOC(), { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    let ausblenden = null, letzter = null;
+    const zeige = (d, neu) => {
+      letzter = d;
+      if (neu) { clearTimeout(ausblenden); box.classList.remove("weg"); }
       const v = d.version ? " " + esc(d.version) : "";
-      if (d.status === "suche") box.innerHTML = `<span>Suche nach Updates …</span><span class="fuss-bar unbestimmt"><i></i></span>`;
+      if (d.status === "suche") box.innerHTML = `<span>${T("Suche nach Updates …", "Checking for updates …")}</span><span class="fuss-bar unbestimmt"><i></i></span>`;
       else if (d.status === "laedt") {
         const pct = Math.max(0, Math.min(100, d.prozent || 0));
-        const menge = d.gesamt ? ` · ${mb(d.geladen || 0)} von ${mb(d.gesamt)} MB` : "";
-        box.innerHTML = `<span>Update${v} wird heruntergeladen${menge}</span><span class="fuss-bar"><i style="width:${pct.toFixed(1)}%"></i></span><span class="fuss-pct">${Math.floor(pct)} %</span>`;
+        const menge = d.gesamt ? ` · ${mb(d.geladen || 0)} ${T("von", "of")} ${mb(d.gesamt)} MB` : "";
+        box.innerHTML = `<span>${T(`Update${v} wird heruntergeladen`, `Downloading update${v}`)}${menge}</span><span class="fuss-bar"><i style="width:${pct.toFixed(1)}%"></i></span><span class="fuss-pct">${Math.floor(pct)} %</span>`;
       }
       else if (d.status === "bereit") {
-        box.innerHTML = `<span>Update${v} ist bereit und wird beim Beenden installiert.</span><button type="button">Jetzt neu starten</button>`;
+        box.innerHTML = `<span>${T(`Update${v} ist bereit und wird beim Beenden installiert.`, `Update${v} is ready and will be installed on exit.`)}</span><button type="button">${T("Jetzt neu starten", "Restart now")}</button>`;
         box.querySelector("button").addEventListener("click", () => upd.installieren());
       }
       else if (d.status === "verfuegbar") {
-        box.innerHTML = `<span>Version${v} ist verfügbar.</span><button type="button">Herunterladen</button>`;
+        box.innerHTML = `<span>${T(`Version${v} ist verfügbar.`, `Version${v} is available.`)}</span><button type="button">${T("Herunterladen", "Download")}</button>`;
         box.querySelector("button").addEventListener("click", () => upd.downloadSeite());
       }
-      else if (d.status === "fehler") box.innerHTML = `<span>Update konnte nicht geladen werden. Nächster Versuch beim nächsten Start.</span>`;
+      else if (d.status === "fehler") box.innerHTML = `<span>${T("Update konnte nicht geladen werden. Nächster Versuch beim nächsten Start.", "The update could not be downloaded. Next attempt at the next start.")}</span>`;
       else {
-        box.innerHTML = d.status === "aktuell" ? `<span>Programm ist aktuell</span>` : "";
-        ausblenden = setTimeout(() => box.classList.add("weg"), 4000);
+        box.innerHTML = d.status === "aktuell" ? `<span>${T("Programm ist aktuell", "Program is up to date")}</span>` : "";
+        if (neu) ausblenden = setTimeout(() => box.classList.add("weg"), 4000);
       }
-    });
+    };
+    upd.beobachte(d => zeige(d, true));
+    fussNeu = () => { ver(); if (letzter) zeige(letzter, false); };
   }
+  let fussNeu = () => {};
   verbindeFussleiste();
 
   /* ---------- Lager live abrufen (nur Windows-Programm) ---------- */
@@ -1267,18 +1582,18 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     const d = iso ? new Date(iso) : null;
     if (!d || isNaN(d)) return "";
     const heute = new Date().toDateString() === d.toDateString();
-    return d.toLocaleString("de-DE", heute ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    return d.toLocaleString(LOC(), heute ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   }
   function zeigeLagerFuss() {
     const box = $("#fuss-lager"), L = window.pwLager;
     if (!box || !L) return;
     const z = lagerZustand, stand = zeitText(z.stand);
-    const neu = `<button type="button" class="ikon" data-a="neu" title="Lagerbestand jetzt abrufen (Strg+L)" aria-label="Lagerbestand jetzt abrufen">⟳</button>`;
-    if (z.status === "aus") box.innerHTML = `<span>Lager: nicht verbunden</span><button type="button" class="ikon" data-a="dlg">Einrichten</button>`;
-    else if (z.status === "laedt") box.innerHTML = `<span class="dreh" aria-hidden="true"></span><span>Lager wird abgerufen …</span>`;
-    else if (z.status === "ok") box.innerHTML = `<span><span class="ok">●</span> ${z.quelle === "Online-Shop" ? "Shop-Lager" : "Lager"}: Stand ${esc(stand)} · ${z.anzahl} Artikel` +
-      (z.naechster ? `<span class="fuss-naechst"> · nächster Abgleich ${esc(zeitText(z.naechster))}</span>` : "") + `</span>` + neu;
-    else box.innerHTML = `<span class="warn" title="${esc(z.fehler || "")}">⚠ Lager nicht erreichbar${stand ? " – zeige Stand " + esc(stand) : ""}</span>` + neu +
+    const neu = `<button type="button" class="ikon" data-a="neu" title="${T("Lagerbestand jetzt abrufen (Strg+L)", "Fetch stock now (Ctrl+L)")}" aria-label="${T("Lagerbestand jetzt abrufen", "Fetch stock now")}">⟳</button>`;
+    if (z.status === "aus") box.innerHTML = `<span>${T("Lager: nicht verbunden", "Stock: not connected")}</span><button type="button" class="ikon" data-a="dlg">${T("Einrichten", "Set up")}</button>`;
+    else if (z.status === "laedt") box.innerHTML = `<span class="dreh" aria-hidden="true"></span><span>${T("Lager wird abgerufen …", "Fetching stock …")}</span>`;
+    else if (z.status === "ok") box.innerHTML = `<span><span class="ok">●</span> ${z.quelle === "Online-Shop" ? T("Shop-Lager", "Shop stock") : T("Lager", "Stock")}: ${T("Stand", "as of")} ${esc(stand)} · ${z.anzahl} ${T("Artikel", "items")}` +
+      (z.naechster ? `<span class="fuss-naechst"> · ${T("nächster Abgleich", "next sync")} ${esc(zeitText(z.naechster))}</span>` : "") + `</span>` + neu;
+    else box.innerHTML = `<span class="warn" title="${esc(z.fehler || "")}">⚠ ${T("Lager nicht erreichbar", "Stock not reachable")}${stand ? T(" – zeige Stand ", " – showing status of ") + esc(stand) : ""}</span>` + neu +
       `<button type="button" class="ikon" data-a="dlg">Details</button>`;
   }
   function verbindeLagerAbruf() {
@@ -1319,7 +1634,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   function lgMeldung(html, fehler) { const e = $("#lg-ergebnis"); e.hidden = false; e.classList.toggle("fehler", !!fehler); e.innerHTML = html; }
   function lgSchluesselInfo() {
     $("#lg-key-info").hidden = !lgHatSchluessel || lgSchluesselLoeschen;
-    $("#lg-key").placeholder = lgHatSchluessel && !lgSchluesselLoeschen ? "gespeichert" : "falls nötig";
+    $("#lg-key").placeholder = lgHatSchluessel && !lgSchluesselLoeschen ? T("gespeichert", "saved") : T("falls nötig", "if required");
   }
   async function oeffneLagerDialog() {
     const L = window.pwLager, dlg = $("#lager-dlg");
@@ -1336,8 +1651,8 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     $("#lg-entf").hidden = !cfg;
     $(".lg-mehr").open = !!(c.header || c.praefix || c.listenPfad || c.feldArtikelnr || c.feldBestand || c.feldLieferzeit || c.nurPraefixe);
     $("#lg-ergebnis").hidden = true;
-    if (lagerZustand.status === "fehler" && lagerZustand.fehler) lgMeldung("Letzter Abruf fehlgeschlagen: " + esc(lagerZustand.fehler), true);
-    if (!verschluesselung) lgMeldung("Hinweis: Auf diesem Rechner ist keine Verschlüsselung verfügbar, ein Schlüssel kann nicht gespeichert werden.", true);
+    if (lagerZustand.status === "fehler" && lagerZustand.fehler) lgMeldung(T("Letzter Abruf fehlgeschlagen: ", "Last fetch failed: ") + esc(lagerZustand.fehler), true);
+    if (!verschluesselung) lgMeldung(T("Hinweis: Auf diesem Rechner ist keine Verschlüsselung verfügbar, ein Schlüssel kann nicht gespeichert werden.", "Note: encryption is not available on this computer, a key cannot be saved."), true);
     dlg.showModal();
     ((art === "shop" ? (c.seiten || []).length : c.url) ? $("#lg-test") : (art === "shop" ? $("#lg-seiten") : $("#lg-url"))).focus();
   }
@@ -1345,14 +1660,14 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   function lgPruefeUrl() {
     const zeiten = $("#lg-zeiten").value.split(/[\s,;]+/).filter(Boolean);
     const falscheZeit = zeiten.find(z => { const m = /^(\d{1,2})[:.](\d{2})$/.exec(z); return !m || +m[1] > 23 || +m[2] > 59; });
-    if (falscheZeit) { lgMeldung("Keine gültige Uhrzeit: " + esc(falscheZeit) + " – bitte so schreiben: 09:30, 12:30, 15:30", true); $("#lg-zeiten").focus(); return false; }
+    if (falscheZeit) { lgMeldung(T("Keine gültige Uhrzeit: ", "Not a valid time: ") + esc(falscheZeit) + T(" – bitte so schreiben: 09:30, 12:30, 15:30", " – please write like this: 09:30, 12:30, 15:30"), true); $("#lg-zeiten").focus(); return false; }
     if (lgArt() === "shop") {
       const seiten = lgCfg().seiten, falsch = seiten.find(x => !/^https?:\/\/\S+$/i.test(x));
-      if (!seiten.length || falsch) { lgMeldung(falsch ? "Keine vollständige Adresse: " + esc(falsch) : "Bitte mindestens eine Kategorieseite des Shops eintragen.", true); $("#lg-seiten").focus(); return false; }
+      if (!seiten.length || falsch) { lgMeldung(falsch ? T("Keine vollständige Adresse: ", "Not a complete address: ") + esc(falsch) : T("Bitte mindestens eine Kategorieseite des Shops eintragen.", "Please enter at least one category page of the shop."), true); $("#lg-seiten").focus(); return false; }
       return true;
     }
     const u = $("#lg-url").value.trim();
-    if (!/^https?:\/\/\S+$/i.test(u)) { lgMeldung("Bitte eine vollständige Adresse eintragen, z. B. https://…/api/artikel", true); $("#lg-url").focus(); return false; }
+    if (!/^https?:\/\/\S+$/i.test(u)) { lgMeldung(T("Bitte eine vollständige Adresse eintragen, z. B. https://…/api/artikel", "Please enter a complete address, e.g. https://…/api/items"), true); $("#lg-url").focus(); return false; }
     return true;
   }
   function richteLagerDialogEin() {
@@ -1363,7 +1678,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
     $("#lg-key-del").addEventListener("click", () => { lgSchluesselLoeschen = true; lgSchluesselInfo(); $("#lg-key").focus(); });
     $("#lg-test").addEventListener("click", async () => {
       if (!lgPruefeUrl()) return;
-      lgBeschaeftigt(true); lgMeldung("Verbindung wird getestet …");
+      lgBeschaeftigt(true); lgMeldung(T("Verbindung wird getestet …", "Testing connection …"));
       const r = await L.testen(lgCfg(), lgSchluessel());
       lgBeschaeftigt(false);
       if (!r.ok) return lgMeldung("✗ " + esc(r.fehler), true);
@@ -1371,18 +1686,23 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
       const passend = r.artikel.filter(a => nummern.has(a.artikelnr));
       if (lgArt() === "shop") {
         const gruen = r.artikel.filter(a => a.lager > 0).length;
-        return lgMeldung(`✓ ${r.artikel.length} Artikel/Größen auf ${r.seiten} Seite${r.seiten === 1 ? "" : "n"} gelesen, davon ${gruen} grün (lagernd).` +
+        return lgMeldung(T(`✓ ${r.artikel.length} Artikel/Größen auf ${r.seiten} Seite${r.seiten === 1 ? "" : "n"} gelesen, davon ${gruen} grün (lagernd).`,
+            `✓ Read ${r.artikel.length} items/sizes on ${r.seiten} page${r.seiten === 1 ? "" : "s"}, ${gruen} of them green (in stock).`) +
           (r.hinweis ? `<br>${esc(r.hinweis)}` : "") +
-          (passend.length ? ` ${passend.length} gehören zu Rädern im Sortiment.`
-            : `<br><strong>Noch keine Artikelnummer passt zu den Rädern im Sortiment.</strong> In bestand.js müssen die Shop-Nummern stehen (Spalte links), sonst gelten alle Räder als bestellbar.`) +
+          (() => {
+            const r2 = baueShopSortiment(r.artikel), ez = r2.filter(x => x.einzelstueck).length, geo = r2.filter(x => !x.geschaetzt).length;
+            return T(`<br>Daraus werden <strong>${r2.length} Räder</strong> im Programm, davon ${ez} Einzelstücke. Geometrie aus bestand.js: ${geo}, geschätzt aus der Rahmengröße: ${r2.length - geo}.`,
+                     `<br>This gives <strong>${r2.length} bikes</strong> in the program, ${ez} of them unique. Geometry from bestand.js: ${geo}, estimated from frame size: ${r2.length - geo}.`);
+          })() +
           `<div class="liste"><table>${r.artikel.map(a => `<tr><td>${esc(a.artikelnr)}</td><td>${esc(a.name || "")}</td><td>${esc(a.groesse || "")}</td>` +
-            `<td class="${a.lager > 0 ? "gruen" : "rot"}">${a.lager > 0 ? "● lagernd" : "● " + esc(a.lieferzeit || "bestellbar")}</td></tr>`).join("")}</table></div>`, !passend.length);
+            `<td class="${a.lager > 0 ? "gruen" : "rot"}">${a.lager > 0 ? "● " + T("lagernd", "in stock") : "● " + esc(a.lieferzeit ? lzText(a.lieferzeit) : T("bestellbar", "orderable"))}</td></tr>`).join("")}</table></div>`, false);
       }
       const zeigen = (passend.length ? passend : r.artikel).slice(0, 5);
-      lgMeldung(`✓ ${r.artikel.length} Artikel gelesen${r.seiten > 1 ? " (" + r.seiten + " Seiten)" : ""}. ` +
-        (passend.length ? `${passend.length} davon gehören zu Rädern im Sortiment (${nummern.size} Rahmengrößen hinterlegt).`
-          : `<br><strong>Keine Artikelnummer passt zu den Rädern im Sortiment.</strong> Stimmen die Nummern in bestand.js, oder ist unter „Erweitert“ das falsche Feld gewählt?`) +
-        `<table>${zeigen.map(a => `<tr><td>${esc(a.artikelnr)}</td><td>${a.lager} Stück</td><td>${esc(a.lieferzeit || "")}</td></tr>`).join("")}</table>`, !passend.length);
+      lgMeldung(T(`✓ ${r.artikel.length} Artikel gelesen${r.seiten > 1 ? " (" + r.seiten + " Seiten)" : ""}. `, `✓ Read ${r.artikel.length} items${r.seiten > 1 ? " (" + r.seiten + " pages)" : ""}. `) +
+        (passend.length ? T(`${passend.length} davon gehören zu Rädern im Sortiment (${nummern.size} Rahmengrößen hinterlegt).`, `${passend.length} of them belong to bikes in the range (${nummern.size} frame sizes on file).`)
+          : T(`<br><strong>Keine Artikelnummer passt zu den Rädern im Sortiment.</strong> Stimmen die Nummern in bestand.js, oder ist unter „Erweitert“ das falsche Feld gewählt?`,
+              `<br><strong>No item number matches the bikes in the range.</strong> Are the numbers in bestand.js correct, or is the wrong field chosen under “Advanced”?`)) +
+        `<table>${zeigen.map(a => `<tr><td>${esc(a.artikelnr)}</td><td>${a.lager} ${T("Stück", "pcs.")}</td><td>${esc(a.lieferzeit || "")}</td></tr>`).join("")}</table>`, !passend.length);
     });
     $("#lg-form").addEventListener("submit", async e => {
       e.preventDefault();
@@ -1394,7 +1714,7 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
       dlg.close();
     });
     $("#lg-entf").addEventListener("click", async () => {
-      if (!confirm("Lager-Verbindung und gespeicherten Schlüssel entfernen? Der zuletzt abgerufene Stand bleibt in lager.json erhalten.")) return;
+      if (!confirm(T("Lager-Verbindung und gespeicherten Schlüssel entfernen? Der zuletzt abgerufene Stand bleibt in lager.json erhalten.", "Remove the stock connection and the saved key? The last retrieved status stays in lager.json."))) return;
       await L.entfernen(); dlg.close();
     });
   }

@@ -2,10 +2,15 @@ name: Windows-Programm bauen
 
 # Baut PedalwErgonomie als Windows-Installer und als portable .exe.
 # Start: "Actions" → "Windows-Programm bauen" → "Run workflow" (oder Push eines Tags v…).
-# Ergebnis: Release "v<version aus package.json>" mit Installer und portabler .exe unter "Releases".
-# Gibt es das Release schon, werden die Dateien ersetzt.
+#
+# Zwei Kanäle, je nach Branch, aus dem gebaut wird:
+#   main → normales Programm „PedalwErgonomie“
+#          Release "v<version aus package.json>"; alle Nutzer bekommen es als Update.
+#          Für ein Update vorher "version" in package.json erhöhen, sonst findet das Programm nichts Neues.
+#   beta → Testprogramm „PedalwErgonomie Beta“ (eigene Installation neben dem normalen Programm)
+#          Version <version>-beta.<Laufnummer>; Release „beta“ (Vorabversion) wird bei jedem Build ersetzt.
+#          Nur das Testprogramm holt sich dort Updates – das normale Programm sieht Vorabversionen nicht.
 # latest.yml + .blockmap braucht das Programm für die automatische Update-Suche.
-# Für ein Update: vorher "version" in package.json erhöhen, sonst findet das Programm nichts Neues.
 on:
   push:
     tags: ["v*"]
@@ -17,6 +22,8 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      BETA: ${{ github.ref_name == 'beta' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,10 +31,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Testprogramm vorbereiten (nur Branch beta)
+        if: env.BETA == '1'
+        run: node tools/beta-vorbereiten.js ${{ github.run_number }}
       - run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: PedalwErgonomie-Windows
+          name: ${{ env.BETA == '1' && 'PedalwErgonomie-Beta-Windows' || 'PedalwErgonomie-Windows' }}
           path: |
             dist/*.exe
             dist/*.blockmap
@@ -38,11 +48,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v$(node -p "require('./package.json').version")"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/*.exe dist/*.blockmap dist/latest.yml --clobber
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$BETA" = "1" ]; then
+            # Ein einziges, mitlaufendes Beta-Release: altes löschen, neues als Vorabversion anlegen
+            gh release delete beta --cleanup-tag -y >/dev/null 2>&1 || true
+            gh release create beta dist/*.exe dist/*.blockmap dist/latest.yml --target "$GITHUB_SHA" --prerelease \
+              --title "PedalwErgonomie Beta $VERSION" \
+              --notes "Testprogramm zum Ausprobieren neuer Änderungen, bevor sie für alle Nutzer erscheinen. Wird neben dem normalen Programm installiert und aktualisiert sich nur aus diesem Release. Datenordner: Dokumente\\PedalwErgonomie Beta"
           else
-            gh release create "$TAG" dist/*.exe dist/*.blockmap dist/latest.yml --target "$GITHUB_SHA" \
-              --title "PedalwErgonomie $TAG" \
-              --notes "Windows-Installer (Setup) und portable Version (ohne Installation). Datenordner: Dokumente\\PedalwErgonomie"
+            TAG="v$VERSION"
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" dist/*.exe dist/*.blockmap dist/latest.yml --clobber
+            else
+              gh release create "$TAG" dist/*.exe dist/*.blockmap dist/latest.yml --target "$GITHUB_SHA" --latest \
+                --title "PedalwErgonomie $TAG" \
+                --notes "Windows-Installer (Setup) und portable Version (ohne Installation). Datenordner: Dokumente\\PedalwErgonomie"
+            fi
           fi

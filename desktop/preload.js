@@ -17,3 +17,9 @@ contextBridge.exposeInMainWorld("pwLager", {
   entfernen: () => ipcRenderer.invoke("pw-lager-entfernen"),
   aktualisieren: () => ipcRenderer.send("pw-lager-aktualisieren")
 });
+contextBridge.exposeInMainWorld("pwDesign", {
+  // "dark" | "light" – aus dem Menü Ansicht
+  beobachte: cb => { ipcRenderer.on("pw-design", (_, art) => cb(art)); },
+  // "de" | "en" – aus dem Menü Ansicht → Sprache
+  sprache: cb => { ipcRenderer.on("pw-sprache", (_, s) => cb(s)); }
+});

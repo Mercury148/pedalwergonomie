@@ -51,10 +51,15 @@ function groesseAus(s) {
   return /^(XXS|XS|S|M|L|XL|XXL|\d{2}(?:[.,]\d)?(?:\s?Zoll|")?)$/i.test(t) ? t : null;
 }
 
-function eintrag(nr, produkt, varName, v) {
+function eintrag(nr, produkt, varName, v, info) {
   const gruen = v.ampel === "gruen" || v.ampel === "green";
   return {
     artikelnr: nr,
+    basis: info.basis || String(nr).split("/")[0],   // Variantenartikel: alle Größen haben dieselbe Grundnummer
+    ...(info.marke ? { marke: info.marke } : {}),
+    ...(info.kategorie ? { kategorie: info.kategorie } : {}),
+    ...(info.bild ? { bild: info.bild } : {}),
+    ...(info.link ? { link: info.link } : {}),
     lager: gruen ? 1 : 0,
     ohneAnzahl: true,
     ...(!gruen && v.lieferzeit ? { lieferzeit: v.lieferzeit } : {}),
@@ -64,23 +69,41 @@ function eintrag(nr, produkt, varName, v) {
   };
 }
 
-/** Liest eine Kategorieseite (HTML-Text) und liefert alle Artikel/Varianten mit Verfügbarkeit. */
-function leseKategorieSeite(html) {
+// Absolute Adresse relativ zur Kategorieseite (oder zum Shop-Stamm)
+function absolut(href, basisUrl) {
+  if (!href) return null;
+  try { return new URL(text(href), basisUrl || undefined).toString(); } catch { return null; }
+}
+
+/** Liest eine Kategorieseite (HTML-Text) und liefert alle Artikel/Varianten mit Verfügbarkeit.
+ *  url (optional): Adresse der Seite, damit Bild- und Artikel-Links absolut werden. */
+function leseKategorieSeite(html, url) {
   const artikel = [];
+  // Kategorie aus dem Seitentitel, z. B. „E-Cross / E-Gravel | E-Bikes“
+  const kategorie = text(erstes(html, /<title>([\s\S]*?)<\/title>/i)) || null;
+  // Der Shop setzt <base href="https://shop…/">; alle Links und Bilder sind relativ dazu
+  const stamm = absolut(erstes(html, /<base[^>]*href="([^"]+)"/i), url) || (url ? new URL(url).origin + "/" : null);
   const bloecke = String(html).split(/<article\b[^>]*class="item"/i).slice(1)
     .map(b => b.split(/<\/article>/i)[0]);
   for (const block of bloecke) {
     const produkt = name(block);
+    const info = {
+      basis: (erstes(block, /^[^>]*data-prodnr="([^"]+)"/i) || "").replace(/#+$/, "") || null,
+      marke: text(erstes(block, /<div class="manufacturer[^"]*"><a[^>]*>([\s\S]*?)<\/a>/i)) || null,
+      kategorie,
+      bild: absolut(erstes(block, /<figure[^>]*data-src="([^"]+)"/i), stamm),
+      link: absolut(erstes(block, /<a[^>]*class="[^"]*prodlink[^"]*"[^>]*href="([^"]+)"/i) || erstes(block, /<a[^>]*href="([^"]+)"[^>]*class="[^"]*prodlink/i), stamm)
+    };
     const varianten = block.split(/<section\b[^>]*class="childitem variant"/i).slice(1)
       .map(b => b.split(/<\/section>/i)[0]);
     if (varianten.length) {
       for (const vb of varianten) {
         const nr = artikelNr(vb), v = verfuegbarkeit(vb);
-        if (nr && v) artikel.push(eintrag(nr, produkt, name(vb), v));
+        if (nr && v) artikel.push(eintrag(nr, produkt, name(vb), v, info));
       }
     } else {
       const nr = artikelNr(block), v = verfuegbarkeit(block);
-      if (nr && v) artikel.push(eintrag(nr, produkt, null, v));
+      if (nr && v) artikel.push(eintrag(nr, produkt, null, v, info));
     }
   }
   return artikel;
@@ -128,7 +151,7 @@ async function holeShopLager(cfg, opt = {}) {
       catch (e) { throw new Error(e && e.name === "TimeoutError" ? "Zeitüberschreitung bei " + url : "Shop nicht erreichbar (" + (e && e.message || e) + ")."); }
       if (!r.ok) throw new Error(`Der Shop antwortet mit ${r.status} für ${url}`);
       const html = await liesHtml(r);
-      const liste = leseKategorieSeite(html);
+      const liste = leseKategorieSeite(html, url);
       liste.forEach(a => gefunden.set(a.artikelnr, a));
       anzahl += liste.length;
       url = naechsteSeite(html, url);

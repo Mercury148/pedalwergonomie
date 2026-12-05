@@ -29,11 +29,24 @@ Das Programm läuft komplett offline und braucht weder Browser noch Claude.
 Die Dateien sind nicht signiert. Windows zeigt beim ersten Start deshalb „Der Computer wurde durch
 Windows geschützt“: auf **Weitere Informationen** → **Trotzdem ausführen** klicken.
 
+**Darstellung:** Das Fenster skaliert sich automatisch, sodass Schritt 1 ohne Scrollen hineinpasst.
+Das Programm startet immer im dunklen Design; *Ansicht → Hell/Dunkel* schaltet bis zum nächsten Start um.
+*Ansicht → Sprache* wechselt zwischen Deutsch und Englisch (Menü, Seite, Meldungen); die Wahl bleibt gespeichert.
+Die Ausstattungsangaben aus `bestand.js` bleiben in ihrer Originalsprache.
+
 **Datenordner:** `Dokumente\PedalwErgonomie` (im Programm: *Datei → Datenordner öffnen*).
 - `bestand.js` dort ablegen, um die mitgelieferten Räder zu ersetzen (gleiches Format wie hier im Repository)
 - `lager.json` dort ablegen für aktuelle Lagerzahlen (Format siehe `SCHNITTSTELLE.md`), z. B. per Sync-Skript:
   `AUSGABE="%USERPROFILE%\Documents\PedalwErgonomie\lager.json"`
 - nach Änderungen *Datei → Daten neu laden* (F5)
+
+**Testprogramm (Beta):** Änderungen landen zuerst im Branch `beta`. *Actions → Windows-Programm bauen →
+Run workflow* mit Branch `beta` baut das Testprogramm **PedalwErgonomie Beta** und legt es im Release `beta`
+(Vorabversion) ab – jeder Lauf ersetzt das vorige. Es wird neben dem normalen Programm installiert, hat eine eigene
+Verknüpfung, ein BETA-Schild im Kopf, den Datenordner `Dokumente\PedalwErgonomie Beta` (beim ersten Start mit
+`bestand.js`, `lager.json` und der Lager-Verbindung des normalen Programms gefüllt) und holt sich Updates nur aus
+dem Beta-Release. Das normale Programm sieht Vorabversionen nicht. Passt alles, wird `beta` in `main` übernommen
+und dort wie unten beschrieben die neue Version gebaut.
 
 **Neue Version bauen:** Versionsnummer in `package.json` erhöhen und committen, dann auf GitHub unter
 *Actions → Windows-Programm bauen → Run workflow* starten. GitHub baut Installer und portable Version und legt

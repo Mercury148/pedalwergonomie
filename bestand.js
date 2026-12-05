@@ -22,6 +22,18 @@
  *                 ueh    Überstandshöhe (Standover) in mm
  *                 lager  Stückzahl auf Lager (0 = nur bestellbar)
  *   komponenten Liste [Bezeichnung, Bauteil] – erscheint in der Detailansicht
+ *
+ * Mit Online-Shop als Lagerquelle (Datei → Lager-Verbindung) kommen ALLE Räder aus dem Shop:
+ *   - Variantenartikel (Stevens): eine Grundnummer, die Rahmengrößen S/M/L/XL bzw. 46/52/56 cm sind Varianten
+ *     (STV268023/6386 … /6389) → ein Rad mit mehreren Größen
+ *   - Einzelartikel (Riese & Müller): jedes konfigurierte Rad hat eine eigene Nummer (RM263007) → eigenes Rad
+ *   - nur eine Größe im Shop → „Einzelstück“, wird hervorgehoben
+ * Diese Liste ist dann nur noch die Geometrie-Bibliothek. Ein Modell wird einem Shop-Rad zugeordnet über
+ *   basis      Grundnummer im Shop, z. B. "STV268023" (passt auf alle Varianten und Farben dieser Nummer)
+ *   erkennung  Liste von Namensteilen, z. B. ["Charger5", "E-Triton 7.8.1 Forma"] – alle Wörter eines
+ *              Eintrags müssen im Shop-Namen vorkommen; damit gilt ein Eintrag für alle R&M-Konfigurationen
+ * Die Größen werden über `label` zugeordnet ("M" = "M", "53" = "53 cm"). Ohne passendes Modell schätzt
+ * das Programm Oberrohr und Überstandshöhe aus der Rahmengröße und kennzeichnet das in der Detailansicht.
  */
 window.BESTAND = [
   {
@@ -533,6 +545,35 @@ window.BESTAND = [
       ["Gepäckträger", "Racktime Snapit 2.0, 25 kg"],
       ["Schutzbleche", "SKS Bluemels 53 mm"],
       ["Gewicht", "ca. 15,9 kg"]
+    ]
+  }
+];
+
+/*
+ * Geometrie-Bibliothek für Räder aus dem Online-Shop
+ * ------------------------------------------------------------
+ * Ein Eintrag pro Rahmen (nicht pro Farbe oder Ausstattung). Die Größen-Labels sind die
+ * Herstellerbezeichnungen, so wie sie auch im Shop stehen (R1–R5, S–XL, 46 cm …).
+ *   erkennung  Namensteile – alle Wörter eines Eintrags müssen im Shop-Namen vorkommen
+ *   basis      alternativ: Grundnummer im Shop, z. B. "STV268023"
+ *   typ, form, schaltung, ebike  überschreiben die automatische Erkennung aus dem Namen (optional)
+ *   groessen   label, rh = Sitzrohr Tretlagermitte bis Oberkante in cm (Stevens: A2),
+ *              ot = Oberrohr horizontal in mm (Stevens: C), ueh = Überstandshöhe in mm (Stevens: O),
+ *              reach, stack in mm (Stevens: R, S) – wenn vorhanden, rechnet die Passung damit statt mit dem Oberrohr
+ *   quelle     woher die Werte stammen
+ */
+window.GEOMETRIE = [
+  {
+    name: "Stevens E-Inception AM 6.8.1",
+    erkennung: ["E-Inception AM 6.8.1"],
+    typ: "MTB", form: "Diamant", ebike: true,
+    quelle: "stevensbikes.de, Geometrietabelle E-Inception AM 6.8.1",
+    groessen: [
+      { label: "R1", rh: 38.5, ot: 575.5, ueh: 747.2, reach: 440, stack: 627.6 },
+      { label: "R2", rh: 42,   ot: 590.5, ueh: 747.1, reach: 455, stack: 627.6 },
+      { label: "R3", rh: 43.5, ot: 612.8, ueh: 752.2, reach: 475, stack: 636.6 },
+      { label: "R4", rh: 45.5, ot: 635.1, ueh: 762.2, reach: 495, stack: 645.6 },
+      { label: "R5", rh: 47.5, ot: 663.6, ueh: 760.9, reach: 520, stack: 659.1 }
     ]
   }
 ];
