@@ -731,12 +731,12 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   // Größe aus dem Shop („56 cm“, „M“) → Rahmenhöhe in cm
   function groesseCm(label, typ) {
     const t = String(label || "").trim();
-    const cm = /^(\d{2})(?:[.,]\d)?\s*(cm)?$/i.exec(t);
-    if (cm) return +cm[1];
+    const cm = /^(\d{2}(?:[.,]\d)?)\s*(cm|zoll|["″”])?$/i.exec(t);
+    if (cm) { const n = +cm[1].replace(",", "."); return n < 30 || (cm[2] && !/cm/i.test(cm[2])) ? Math.round(n * 2.54) : Math.floor(n); }   // unter 30 = Zoll
     const b = BUCHSTABEN_CM.R[t.toUpperCase()] || (typ === "MTB" ? BUCHSTABEN_CM.MTB : BUCHSTABEN_CM.standard)[t.toUpperCase()];
     return b || null;
   }
-  const kurzLabel = l => String(l || "").replace(/\s*cm$/i, "").trim();
+  const kurzLabel = l => String(l || "").replace(/\s*(cm|zoll|["″”])$/i, "").trim();
   const gleicheGroesse = (a, b) => kurzLabel(a).toUpperCase() === kurzLabel(b).toUpperCase();
   // Geschätzte Geometrie aus der Rahmenhöhe (Mittelwerte üblicher Trekking-, Urban-, Gravel- und MTB-Rahmen)
   function schaetzeGeometrie(typ, form, rh) {
@@ -1005,8 +1005,10 @@ dialog::backdrop { background: rgba(30,36,28,.55); }
   const pct = x => { const p = Math.round((x - 1) * 100); return (p > 0 ? "+" : p < 0 ? "−" : "±") + Math.abs(p) + " %"; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // Größe so, wie sie im Shop heißt: „55 cm“ bei Zentimetern, sonst „Größe M“ / „Größe R3“
-  const groesseName = l => (/^\d{2}([.,]\d)?$/.test(String(l)) ? fmt(+String(l).replace(",", ".")) + " cm" : T("Größe ", "Size ") + esc(l));
-  const groesseKurz = l => (/^\d{2}([.,]\d)?$/.test(String(l)) ? fmt(+String(l).replace(",", ".")) + " cm" : esc(l));
+  // zweistellige Zahl = cm; unter 30 sind es Zoll (MTB-Rahmen von Stevens: 14/16/18 …)
+  const zahlGroesse = l => { const n = +String(l).replace(",", "."); return n < 30 ? fmt(n) + "″" : fmt(n) + " cm"; };
+  const groesseName = l => (/^\d{2}([.,]\d)?$/.test(String(l)) ? zahlGroesse(l) : T("Größe ", "Size ") + esc(l));
+  const groesseKurz = l => (/^\d{2}([.,]\d)?$/.test(String(l)) ? zahlGroesse(l) : esc(l));
   // weitere Größen, die ebenfalls (gut) passen
   const auchPassend = (ev, f) => ev.fits.filter(x => x !== f && x.score >= 55).sort((a, b) => b.score - a.score).map(x => groesseKurz(x.size.label));
   const sizeLabel = s => (String(s.label) === String(s.rh) ? T("RH ", "Frame ") + fmt(s.rh) + " cm" : T("Größe ", "Size ") + esc(s.label) + T(" · RH ", " · frame ") + fmt(s.rh) + " cm");
